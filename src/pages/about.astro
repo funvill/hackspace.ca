@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import { PROVINCES } from '../lib/taxonomy';
 ---
 <Base title="About">
   <h1>About Hackspace.ca</h1>
@@ -12,10 +11,6 @@ import { PROVINCES } from '../lib/taxonomy';
   <h2>Use the data</h2>
   <p>All listings are released under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Download them as <a href="/spaces.json">JSON</a>, or read the markdown files directly.</p>
 
-  <h2>Browse by province or territory</h2>
-  <ul class="province-list">
-    {Object.entries(PROVINCES).map(([code, name]) => <li><a href={`/province/${code.toLowerCase()}/`}>{name}</a></li>)}
-  </ul>
 
   <h2>What is a makerspace?</h2>
   <p>A makerspace is a shared workshop, in a school, library or its own building, where people make, learn and share. Some have 3D printers, laser cutters, CNC machines, soldering irons and sewing machines; some have little more than cardboard and art supplies. Hackerspaces lean towards electronics and software, fab labs follow the MIT Fab Lab model of digital fabrication, and tool libraries lend tools to take home.</p>

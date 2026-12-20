@@ -1,28 +1,65 @@
 ---
-import { KINDS, PROVINCES, STATUSES } from '../lib/taxonomy';
-import { spaceSlug, spaceUrl, type Space } from '../lib/spaces';
+import { render } from 'astro:content';
+import { ACCESS, COST, EQUIPMENT, KINDS, PROVINCES, STATUSES } from '../lib/taxonomy';
+import { editUrl, formatDate, reportUrl, spaceSlug, type Space } from '../lib/spaces';
 import Socials from './Socials.astro';
+
 interface Props { space: Space }
 const { space } = Astro.props;
 const d = space.data;
+const slug = spaceSlug(space);
+const { Content } = await render(space);
+const place = [d.city, PROVINCES[d.province]].filter(Boolean).join(', ');
+const mapLink = d.address
+  ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(d.address)}`
+  : undefined;
+const searchText = [d.name, d.city, d.region, PROVINCES[d.province], space.body, ...d.kinds.map((k) => KINDS[k]),
+  ...d.equipment.map((e) => EQUIPMENT[e])].filter(Boolean).join(' ').toLowerCase();
 ---
 <li
   class="card"
-  data-slug={spaceSlug(space)}
+  id={slug}
+  data-slug={slug}
   data-name={d.name.toLowerCase()}
   data-province={d.province}
-  data-city={(d.city ?? '').toLowerCase()}
   data-kinds={d.kinds.join(' ')}
   data-status={d.status}
   data-verified={d.last_verified?.toISOString() ?? ''}
   data-added={d.added.toISOString()}
+  data-search={searchText}
 >
-  <h3><a href={spaceUrl(space)}>{d.name}</a></h3>
-  <p class="meta">
-    {[d.city, PROVINCES[d.province]].filter(Boolean).join(', ')}
-    {d.status !== 'active' && <span class={`status status-${d.status}`}>{STATUSES[d.status]}</span>}
-  </p>
-  <p class="kinds">{d.kinds.map((k) => <span class="chip">{KINDS[k]}</span>)}</p>
-  {d.open_night && <p class="open-night">{d.open_night}</p>}
-  <Socials website={d.website} socials={d.socials} />
+  <button class="card-toggle" type="button" aria-expanded="false" aria-controls={`${slug}-details`}>
+    <span class="card-title">{d.name}</span>
+    <span class="card-place">
+      {place}
+      {(d.status === 'paused' || d.status === 'closed') && <span class={`status status-${d.status}`}>{STATUSES[d.status]}</span>}
+    </span>
+  </button>
+  <p class="tags">{d.kinds.map((k) => <span class="tag" data-kind={k}>{KINDS[k]}</span>)}</p>
+  <div class="card-description"><Content /></div>
+
+  <div class="card-details" id={`${slug}-details`} hidden>
+    {d.status_note && <p class="status-note">{d.status_note}</p>}
+    <dl class="facts">
+      {d.address && (<><dt>Address</dt><dd>{d.address}{mapLink && <> · <a href={mapLink}>Map</a></>}</dd></>)}
+      {d.open_night && (<><dt>Visit</dt><dd>{d.open_night}</dd></>)}
+      {d.access.length > 0 && (<><dt>Access</dt><dd>{d.access.map((a) => ACCESS[a]).join(', ')}</dd></>)}
+      {d.cost && (<><dt>Cost</dt><dd>{COST[d.cost]}</dd></>)}
+      {d.equipment.length > 0 && (<><dt>Equipment</dt><dd>{d.equipment.map((e) => EQUIPMENT[e]).join(', ')}</dd></>)}
+      {d.languages.includes('fr') && (<><dt>Languages</dt><dd>{d.languages.map((l) => (l === 'fr' ? 'French' : 'English')).join(', ')}</dd></>)}
+      {d.founded && (<><dt>Founded</dt><dd>{d.founded}</dd></>)}
+      <dt>Last verified</dt><dd>{formatDate(d.last_verified) ?? 'Not yet verified'}</dd>
+      {d.sources.length > 0 && (<><dt>Sources</dt><dd>{d.sources.map((s, i) => <>{i > 0 && ', '}<a href={s}>{new URL(s).hostname}</a></>)}</dd></>)}
+    </dl>
+    <p class="card-actions">
+      <a href={`#${slug}`} class="permalink">Link to this space</a>
+      <a href={reportUrl(space)}>Report a change</a>
+      <a href={editUrl(space)}>Edit on GitHub</a>
+    </p>
+  </div>
+
+  <div class="card-footer">
+    <Socials website={d.website} socials={d.socials} />
+    <span class="more" aria-hidden="true"></span>
+  </div>
 </li>

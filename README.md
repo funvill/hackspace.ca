@@ -2,7 +2,7 @@
 
 A directory of hackerspaces, makerspaces, fab labs, tool libraries, repair cafés, community shops and other creative spaces across Canada, with a map, search and resources for organizers.
 
-Built with [Astro](https://astro.build/). Each space is one markdown file with front matter. Search is [Pagefind](https://pagefind.app/), the map is [MapLibre](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/) tiles, and social icons are [Simple Icons](https://simpleicons.org/). Hosted on GitHub Pages.
+Built with [Astro](https://astro.build/). Each space is one markdown file with front matter, and everything shows on a single page: a map, a search box, kind-of-space tags to filter by, and cards that expand for details. The map is [MapLibre](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/) tiles, and social icons are [Simple Icons](https://simpleicons.org/). Hosted on GitHub Pages.
 
 All listings are [CC0](LICENSE).
 
@@ -57,8 +57,8 @@ Needs Node.js 22.23.4 or newer.
 
 ```sh
 npm install
-npm run dev          # http://localhost:4321 (search works only after a build)
-npm run build        # builds to dist/ and indexes it with Pagefind
+npm run dev          # http://localhost:4321
+npm run build        # builds to dist/
 npm run preview      # serves dist/
 npm run geocode      # adds coordinates to listings that have an address
 npm run check-links  # checks every link in the listings (--report=report.md for a table)

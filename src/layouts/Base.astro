@@ -23,7 +23,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={new URL('/icon.png', Astro.site)} />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/icon.png" />
-    <meta name="theme-color" content="#0d47a1" />
+    <meta name="theme-color" content="#ffffff" />
     <slot name="head" />
   </head>
   <body>
@@ -32,7 +32,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <a class="brand" href="/">Hackspace.ca</a>
       <nav aria-label="Main">
         <a href="/">Directory</a>
-        <a href="/search/">Search</a>
         <a href="/resources/">Resources</a>
         <a href="/about/">About</a>
         <a class="button" href="/add/">Add a space</a>

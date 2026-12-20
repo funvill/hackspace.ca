@@ -7,22 +7,36 @@
 
 <script>
   import * as maplibregl from 'maplibre-gl';
+  // Vite doesn't copy MapLibre's web worker on its own; bundle it and tell MapLibre where it is.
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
   import 'maplibre-gl/dist/maplibre-gl.css';
 
   type Feature = GeoJSON.Feature<GeoJSON.Point, { slug: string; name: string; city: string; url: string; kinds: string; approx: boolean }>;
 
+  maplibregl.setWorkerUrl(workerUrl);
+
   const el = document.getElementById('map')!;
   const map = new maplibregl.Map({
     container: el,
-    style: 'https://tiles.openfreemap.org/styles/liberty',
+    style: 'https://tiles.openfreemap.org/styles/positron',
     center: [-96, 56],
     zoom: 2.6,
     cooperativeGestures: true,
+  });
+  // If the tile server can't be reached, fall back to a plain background so
+  // the pins still show.
+  let fellBack = false;
+  map.on('error', (e) => {
+    if (fellBack || map.isStyleLoaded()) return;
+    console.warn('Map tiles unavailable, using a plain background', e.error);
+    fellBack = true;
+    map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e8eef3' } }] });
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false }));
 
   let all: Feature[] = [];
+  let popup: maplibregl.Popup | undefined;
   let visible: Set<string> | null = null;
 
   const render = () => {
@@ -68,7 +82,7 @@
       });
 
     map.addSource('spaces', { type: 'geojson', data: { type: 'FeatureCollection', features: all }, cluster: true, clusterRadius: 40 });
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0d47a1';
+    const accent = '#0969da';
     map.addLayer({
       id: 'clusters', type: 'circle', source: 'spaces', filter: ['has', 'point_count'],
       paint: { 'circle-color': accent, 'circle-opacity': 0.85, 'circle-radius': ['step', ['get', 'point_count'], 14, 10, 20, 30, 26] },
@@ -91,16 +105,17 @@
     });
     map.on('click', 'space', (e) => {
       const f = e.features![0] as unknown as Feature;
-      const box = document.createElement('div');
-      const a = document.createElement('a');
-      a.href = f.properties.url;
-      a.textContent = f.properties.name;
-      const meta = document.createElement('div');
-      meta.textContent = [f.properties.city, f.properties.kinds, f.properties.approx ? 'approximate location' : '']
-        .filter(Boolean)
-        .join(' · ');
-      box.append(a, meta);
-      new maplibregl.Popup().setLngLat(f.geometry.coordinates as [number, number]).setDOMContent(box).addTo(map);
+      document.dispatchEvent(new CustomEvent('spaces:select', { detail: f.properties.slug }));
+    });
+    document.addEventListener('spaces:focus', (e) => {
+      const f = all.find((x) => x.properties.slug === (e as CustomEvent<string>).detail);
+      if (!f) return;
+      popup?.remove();
+      popup = new maplibregl.Popup({ closeButton: false })
+        .setLngLat(f.geometry.coordinates as [number, number])
+        .setText(f.properties.name + (f.properties.approx ? ' (approximate)' : ''))
+        .addTo(map);
+      map.easeTo({ center: f.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 10) });
     });
     for (const layer of ['clusters', 'space']) {
       map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
@@ -112,6 +127,5 @@
 </script>
 
 <style is:global>
-  .maplibregl-popup-content { color: #1d2330; font-family: var(--font); }
-  .maplibregl-popup-content a { color: #0d47a1; font-weight: 600; }
+  .maplibregl-popup-content { color: #1f2328; font-family: var(--font); font-weight: 600; }
 </style>

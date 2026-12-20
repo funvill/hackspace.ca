@@ -7,7 +7,7 @@
   "license": "CC0-1.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build",
     "preview": "astro preview",
     "check-links": "node scripts/check-links.mjs",
     "geocode": "node scripts/geocode.mjs"
@@ -19,8 +19,5 @@
     "astro": "^7.5.2",
     "maplibre-gl": "^6.23.0",
     "simple-icons": "^16.41.0"
-  },
-  "devDependencies": {
-    "pagefind": "^1.6.0"
   }
 }

@@ -7,7 +7,10 @@ import { KINDS, PROVINCES } from '../lib/taxonomy';
 
 const spaces = await getSpaces();
 const usedProvinces = Object.entries(PROVINCES).filter(([code]) => spaces.some((s) => s.data.province === code));
-const usedKinds = Object.entries(KINDS).filter(([k]) => spaces.some((s) => s.data.kinds.includes(k as keyof typeof KINDS)));
+const kindCounts = Object.entries(KINDS)
+  .map(([k, label]) => ({ k, label, n: spaces.filter((s) => s.data.kinds.includes(k as keyof typeof KINDS)).length }))
+  .filter((x) => x.n > 0)
+  .sort((a, b) => b.n - a.n);
 ---
 <Base>
   <h1>Creative spaces across Canada</h1>
@@ -18,39 +21,53 @@ const usedKinds = Object.entries(KINDS).filter(([k]) => spaces.some((s) => s.dat
 
   <SpaceMap />
 
-  <form class="filters" id="filters" aria-label="Filter spaces">
-    <label>Name or city
-      <input type="search" name="q" placeholder="e.g. Halifax" autocomplete="off" />
-    </label>
-    <label>Province or territory
-      <select name="province">
-        <option value="">All</option>
-        {usedProvinces.map(([code, name]) => <option value={code}>{name}</option>)}
-      </select>
-    </label>
-    <label>Kind of space
-      <select name="kind">
-        <option value="">All</option>
-        {usedKinds.map(([k, label]) => <option value={k}>{label}</option>)}
-      </select>
-    </label>
-    <label>Sort by
-      <select name="sort">
-        <option value="status">Active first</option>
-        <option value="name">Name</option>
-        <option value="verified">Recently verified</option>
-        <option value="added">Newest added</option>
-      </select>
-    </label>
-    <label class="check"><input type="checkbox" name="inactive" /> Show closed and paused</label>
-  </form>
+  <section class="filters" aria-label="Filter spaces">
+    <div class="filter-row">
+      <label class="grow">Search
+        <input type="search" id="q" placeholder="Name, city, equipment…" autocomplete="off" />
+      </label>
+      <label>Province or territory
+        <select id="province">
+          <option value="">All of Canada</option>
+          {usedProvinces.map(([code, name]) => <option value={code}>{name}</option>)}
+        </select>
+      </label>
+      <label>Sort by
+        <select id="sort">
+          <option value="status">Active first</option>
+          <option value="name">Name</option>
+          <option value="verified">Recently verified</option>
+          <option value="added">Newest added</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="tag-filter">
+      <div class="tag-filter-head">
+        <span>Kind of space</span>
+        <span class="match" role="radiogroup" aria-label="Match tags">
+          <label><input type="radio" name="match" value="any" checked /> any tag</label>
+          <label><input type="radio" name="match" value="all" /> all tags</label>
+        </span>
+        <button type="button" class="link-button" id="clear-tags" hidden>Clear tags</button>
+      </div>
+      <div class="tag-options" id="tag-options">
+        {kindCounts.map(({ k, label, n }) => (
+          <button type="button" class="tag tag-option" data-kind={k} aria-pressed="false">
+            {label} <span class="tag-count">{n}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <label class="check"><input type="checkbox" id="inactive" /> Show closed and paused spaces</label>
+  </section>
 
   <p class="count" id="count" aria-live="polite">{spaces.length} spaces</p>
   <ul class="cards" id="cards">
     {spaces.map((space) => <SpaceCard space={space} />)}
   </ul>
-
-  <p>For full-text search by equipment or description, try <a href="/search/">search</a>.</p>
+  <p class="empty" id="empty" hidden>No spaces match. Try removing a tag or <a href="/add/">add one we're missing</a>.</p>
 
   <p class="notice">
     Looking for Vancouver options? This community write-up lists alternatives:
@@ -59,57 +76,105 @@ const usedKinds = Object.entries(KINDS).filter(([k]) => spaces.some((s) => s.dat
 </Base>
 
 <script>
-  const form = document.getElementById('filters') as HTMLFormElement;
-  const list = document.getElementById('cards')!;
-  const count = document.getElementById('count')!;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const list = $('cards');
   const cards = Array.from(list.querySelectorAll<HTMLLIElement>('.card'));
+  const q = $<HTMLInputElement>('q');
+  const province = $<HTMLSelectElement>('province');
+  const sort = $<HTMLSelectElement>('sort');
+  const inactive = $<HTMLInputElement>('inactive');
+  const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tag-option'));
+  const clearTags = $<HTMLButtonElement>('clear-tags');
+  const selected = new Set<string>();
   const statusRank: Record<string, number> = { active: 0, unverified: 1, paused: 2, closed: 3 };
 
-  function apply() {
-    const f = new FormData(form);
-    const q = String(f.get('q') ?? '').trim().toLowerCase();
-    const province = String(f.get('province') ?? '');
-    const kind = String(f.get('kind') ?? '');
-    const inactive = f.get('inactive') === 'on';
-    const sort = String(f.get('sort') ?? 'status');
+  const matchMode = () => (document.querySelector<HTMLInputElement>('input[name="match"]:checked')?.value ?? 'any');
 
+  function apply() {
+    const text = q.value.trim().toLowerCase();
+    const words = text ? text.split(/\s+/) : [];
+    const mode = matchMode();
     const visible: string[] = [];
     for (const c of cards) {
       const d = c.dataset;
+      const kinds = d.kinds!.split(' ');
+      const tagOk =
+        selected.size === 0 ||
+        (mode === 'all' ? [...selected].every((k) => kinds.includes(k)) : [...selected].some((k) => kinds.includes(k)));
       const show =
-        (!q || d.name!.includes(q) || d.city!.includes(q)) &&
-        (!province || d.province === province) &&
-        (!kind || d.kinds!.split(' ').includes(kind)) &&
-        (inactive || (d.status !== 'closed' && d.status !== 'paused'));
+        tagOk &&
+        words.every((w) => d.search!.includes(w)) &&
+        (!province.value || d.province === province.value) &&
+        (inactive.checked || (d.status !== 'closed' && d.status !== 'paused'));
       c.hidden = !show;
       if (show) visible.push(d.slug!);
     }
-
     const by: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
       name: (a, b) => a.dataset.name!.localeCompare(b.dataset.name!),
       verified: (a, b) => (b.dataset.verified ?? '').localeCompare(a.dataset.verified ?? ''),
       added: (a, b) => b.dataset.added!.localeCompare(a.dataset.added!),
       status: (a, b) => statusRank[a.dataset.status!] - statusRank[b.dataset.status!] || a.dataset.name!.localeCompare(b.dataset.name!),
     };
-    cards.sort(by[sort] ?? by.status).forEach((c) => list.appendChild(c));
+    cards.sort(by[sort.value] ?? by.status).forEach((c) => list.appendChild(c));
 
-    count.textContent = `${visible.length} of ${cards.length} spaces`;
+    for (const b of tagButtons) b.setAttribute('aria-pressed', String(selected.has(b.dataset.kind!)));
+    for (const t of list.querySelectorAll<HTMLElement>('.card .tag')) t.classList.toggle('selected', selected.has(t.dataset.kind!));
+    clearTags.hidden = selected.size === 0;
+    $('count').textContent = `${visible.length} of ${cards.length} spaces`;
+    $('empty').hidden = visible.length > 0;
     document.dispatchEvent(new CustomEvent('spaces:filter', { detail: visible }));
-    const params = new URLSearchParams();
-    for (const [k, v] of f.entries()) if (v && !(k === 'sort' && v === 'status')) params.set(k, String(v));
-    history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
   }
 
-  // Restore filters from the URL so a filtered view can be shared.
-  const initial = new URLSearchParams(location.search);
-  for (const [k, v] of initial.entries()) {
-    const el = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement | null;
-    if (!el) continue;
-    if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = v === 'on';
-    else el.value = v;
+  function toggleTag(kind: string) {
+    if (selected.has(kind)) selected.delete(kind);
+    else selected.add(kind);
+    apply();
   }
-  form.addEventListener('input', apply);
-  form.addEventListener('submit', (e) => e.preventDefault());
+
+  // Expand one card at a time.
+  function setExpanded(card: HTMLLIElement, open: boolean) {
+    card.classList.toggle('expanded', open);
+    card.querySelector('.card-toggle')!.setAttribute('aria-expanded', String(open));
+    (card.querySelector('.card-details') as HTMLElement).hidden = !open;
+  }
+  function openCard(slug: string, scroll = true) {
+    const card = cards.find((c) => c.dataset.slug === slug);
+    if (!card) return;
+    for (const c of cards) if (c !== card) setExpanded(c, false);
+    if (card.hidden) { card.hidden = false; }
+    setExpanded(card, true);
+    if (scroll) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.dispatchEvent(new CustomEvent('spaces:focus', { detail: slug }));
+  }
+
+  list.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const tag = target.closest<HTMLElement>('.card .tag');
+    if (tag) { toggleTag(tag.dataset.kind!); return; }
+    if (target.closest('a')) return;
+    const card = target.closest<HTMLLIElement>('.card');
+    if (!card) return;
+    if (card.classList.contains('expanded')) {
+      if (target.closest('.card-toggle, .more')) { setExpanded(card, false); history.replaceState(null, '', location.pathname + location.search); }
+      return;
+    }
+    openCard(card.dataset.slug!, false);
+    history.replaceState(null, '', `#${card.dataset.slug}`);
+  });
+
+  for (const b of tagButtons) b.addEventListener('click', () => toggleTag(b.dataset.kind!));
+  clearTags.addEventListener('click', () => { selected.clear(); apply(); });
+  for (const el of [q, province, sort, inactive, ...document.querySelectorAll<HTMLInputElement>('input[name="match"]')])
+    el.addEventListener('input', apply);
+
+  window.addEventListener('hashchange', () => openCard(location.hash.slice(1)));
+  document.addEventListener('spaces:select', (e) => {
+    const slug = (e as CustomEvent<string>).detail;
+    history.replaceState(null, '', `#${slug}`);
+    openCard(slug);
+  });
   document.addEventListener('spaces:map-ready', apply);
+
   apply();
+  if (location.hash) openCard(decodeURIComponent(location.hash.slice(1)));
 </script>

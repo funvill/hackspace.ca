@@ -5,7 +5,7 @@ export type Space = CollectionEntry<'spaces'>;
 
 /** URL slug for a space: the file name without the province folder. */
 export const spaceSlug = (s: Space) => s.id.split('/').pop()!;
-export const spaceUrl = (s: Space) => `/spaces/${spaceSlug(s)}/`;
+export const spaceUrl = (s: Space) => `/#${spaceSlug(s)}`;
 
 const STATUS_ORDER = { active: 0, unverified: 1, paused: 2, closed: 3 } as const;
 
