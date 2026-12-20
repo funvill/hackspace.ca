@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import {
-  siBluesky, siDiscord, siFacebook, siGithub, siInstagram, siMastodon, siMeetup, siPatreon, siThreads, siTiktok, siTwitch, siX, siYoutube,
+  siBluesky, siDiscord, siFacebook, siGithub, siInstagram, siMastodon, siMeetup, siPatreon, siThreads, siTiktok, siTwitch, siVimeo, siX, siYoutube,
 } from 'simple-icons';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -36,6 +36,7 @@ export const SOCIAL_ICONS = {
   threads: siThreads,
   twitch: siTwitch,
   patreon: siPatreon,
+  vimeo: siVimeo,
   // simple-icons has no LinkedIn logo (trademark request), so this is a plain "in" mark.
   linkedin: {
     title: 'LinkedIn',

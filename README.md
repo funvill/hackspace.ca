@@ -30,7 +30,7 @@ address: "780 E Cordova St, Vancouver, BC V6A 1M3"
 geo: { lat: 49.28, lng: -123.08 }          # optional, `npm run geocode` fills it in
 geo_precision: "address"                   # address | city
 website: "https://www.makerlabs.com/"
-socials:                                   # instagram, facebook, x, mastodon, bluesky, threads, tiktok, youtube, twitch, discord, github, meetup, linkedin, patreon
+socials:                                   # instagram, facebook, x, mastodon, bluesky, threads, tiktok, youtube, twitch, discord, github, meetup, linkedin, patreon, vimeo
   instagram: "https://instagram.com/makerlabs"
 access: ["public-drop-in", "membership"]   # see src/lib/taxonomy.ts
 cost: "paid"                               # free | paid | sliding-scale

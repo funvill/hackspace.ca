@@ -183,6 +183,8 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     };
     list.querySelectorAll('.group-head').forEach((h) => h.remove());
     const group = groupOf[sort.value];
+    // Dense packing fills gaps by pulling cards up past their heading, so turn it off when grouped.
+    list.classList.toggle('grouped', Boolean(group));
     let last = '';
     for (const c of cards.sort(by[sort.value] ?? by.random)) {
       if (group && !c.hidden) {

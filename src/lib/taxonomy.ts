@@ -95,6 +95,7 @@ export const SOCIALS = [
   'linkedin',
   'twitch',
   'patreon',
+  'vimeo',
 ] as const;
 
 export type Province = keyof typeof PROVINCES;
