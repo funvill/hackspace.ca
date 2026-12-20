@@ -155,8 +155,8 @@ input[type="search"] { width: 100%; }
 .card.expanded .card-description p { display: block; -webkit-line-clamp: unset; }
 .card.expanded .card-description { flex: none; overflow: visible; font-size: 1rem; }
 .card.expanded .card-title { font-size: 1.35rem; }
-.card.expanded .more::after { content: "Close"; }
-.card.expanded .more { cursor: pointer; }
+/* An open card closes with its ✕ button, so the footer link goes. */
+.card.expanded .more { display: none; }
 .card-details { border-top: 1px solid hsl(var(--hue) 35% 85%); padding-top: .75rem; display: flex; flex-direction: column; gap: .75rem; }
 .card-details[hidden] { display: none; }
 /* Close button in the top right of an opened card */
