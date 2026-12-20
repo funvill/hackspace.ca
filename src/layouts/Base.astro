@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import { execSync } from 'node:child_process';
+import pkg from '../../package.json';
 interface Props { title?: string; description?: string }
 const {
   title,
@@ -7,6 +9,15 @@ const {
 } = Astro.props;
 const fullTitle = title ? `${title} | Hackspace.ca` : 'Hackspace.ca: creative spaces across Canada';
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Shown in the footer: package.json version, the commit it was built from,
+// and the build date. GitHub Actions sets GITHUB_SHA; locally we ask git.
+let commit = process.env.GITHUB_SHA ?? '';
+if (!commit) {
+  try { commit = execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch {}
+}
+const shortCommit = commit.slice(0, 7);
+const built = new Date().toISOString().slice(0, 10);
 ---
 <!doctype html>
 <html lang="en">
@@ -46,6 +57,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <a href="https://github.com/funvill/hackspace.ca">Source on GitHub</a> ·
         <a href="/spaces.json">Data as JSON</a> ·
         <a href="https://blog.abluestar.com/">A Blue Star</a>
+      </p>
+      <p class="version">
+        <a href={`https://github.com/funvill/hackspace.ca/releases/tag/v${pkg.version}`}>Version {pkg.version}</a>
+        {shortCommit && <> (<a href={`https://github.com/funvill/hackspace.ca/commit/${commit}`}><code>{shortCommit}</code></a>)</>}{" "}
+        · built {built}
       </p>
     </footer>
   </body>

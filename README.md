@@ -76,3 +76,13 @@ npm run discover     # finds spaces in OpenStreetMap, Wikidata, fablabs.io and t
 - `deploy.yml`: fetches any missing favicons, then builds and deploys to GitHub Pages on every push to `main`.
 - `check.yml`: builds every pull request, which validates every listing.
 - `link-check.yml`: on the 1st of each month, opens an issue listing broken links. Nothing is removed automatically.
+
+## Releasing
+
+The footer shows the version from `package.json`, the commit and the build date.
+
+1. Bump `version` in `package.json` and add a section to `CHANGELOG.md`.
+2. Merge to `main`. `deploy.yml` builds and publishes the site.
+3. Tag the merge commit `vX.Y.Z` and create a GitHub release from the changelog section, so the footer's version link works.
+
+GitHub Pages must be set to deploy from **GitHub Actions** (Settings → Pages → Source). The custom domain comes from `public/CNAME`.
