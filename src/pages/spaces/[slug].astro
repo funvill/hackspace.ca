@@ -1,0 +1,77 @@
+---
+// One page per space, mostly so search engines have something to link to.
+// People use the map page; this page sends them back there.
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Socials from '../../components/Socials.astro';
+import { ACCESS, COST, EQUIPMENT, KINDS, PROVINCES, STATUSES } from '../../lib/taxonomy';
+import { editUrl, formatDate, getSpaces, googleMapsUrl, reportUrl, spaceSlug, type Space } from '../../lib/spaces';
+import { breadcrumbLd, cityAreas, clip, listed, placeLd, plainText, provincePath, spacePagePath, type Area } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const spaces = await getSpaces();
+  const cities = cityAreas(spaces);
+  const all = listed(spaces);
+  return all.map((space) => {
+    const city = cities.find((c) => c.province === space.data.province && c.city === space.data.city);
+    // A few others nearby: same city if it has a page, else same province.
+    const nearby = (city?.spaces ?? all.filter((s) => s.data.province === space.data.province))
+      .filter((s) => s !== space && s.data.status !== 'closed')
+      .slice(0, 8);
+    return { params: { slug: spaceSlug(space) }, props: { space, city, nearby } };
+  });
+}
+interface Props { space: Space; city?: Area; nearby: Space[] }
+const { space, city, nearby } = Astro.props;
+const d = space.data;
+const { Content } = await render(space);
+const slug = spaceSlug(space);
+const place = [d.city, PROVINCES[d.province]].filter(Boolean).join(', ');
+const kinds = d.kinds.map((k, i) => (i ? KINDS[k].toLowerCase() : KINDS[k])).join(', ');
+const crumbs = [
+  { name: 'Canada', path: '/' },
+  { name: PROVINCES[d.province], path: provincePath(d.province) },
+  ...(city ? [{ name: city.name, path: city.path }] : []),
+  { name: d.name, path: spacePagePath(space) },
+];
+const description = clip(`${d.name}: ${kinds.toLowerCase()} in ${place}. ${plainText(space.body)}`);
+---
+<Base title={`${d.name}, ${place}`} description={description} ld={[breadcrumbLd(crumbs), placeLd(space)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="space-page">
+    <h1>{d.name}</h1>
+    <p class="lead">{kinds} in {place}</p>
+    {d.status !== 'active' && <p class="status-note"><strong>{STATUSES[d.status]}.</strong> {d.status_note}</p>}
+    <div class="space-description"><Content /></div>
+
+    <dl class="facts">
+      {d.address && (<><dt>Address</dt><dd><a href={googleMapsUrl(space)} rel="noopener">{d.address}</a></dd></>)}
+      {d.website && (<><dt>Website</dt><dd><a href={d.website} rel="noopener">{new URL(d.website).hostname.replace(/^www\./, '')}</a></dd></>)}
+      {d.open_night && (<><dt>Visit</dt><dd>{d.open_night}</dd></>)}
+      {d.access.length > 0 && (<><dt>Access</dt><dd>{d.access.map((a) => ACCESS[a]).join(', ')}</dd></>)}
+      {d.cost && (<><dt>Cost</dt><dd>{COST[d.cost]}</dd></>)}
+      {d.equipment.length > 0 && (<><dt>Equipment</dt><dd>{d.equipment.map((e) => EQUIPMENT[e]).join(', ')}</dd></>)}
+      {d.languages.includes('fr') && (<><dt>Languages</dt><dd>{d.languages.map((l) => (l === 'fr' ? 'French' : 'English')).join(', ')}</dd></>)}
+      {d.founded && (<><dt>Founded</dt><dd>{d.founded}</dd></>)}
+      <dt>Last verified</dt><dd>{formatDate(d.last_verified) ?? 'Not yet verified'}</dd>
+      {d.sources.length > 0 && (<><dt>Sources</dt><dd>{d.sources.map((s, i) => <>{i > 0 && ', '}<a href={s}>{new URL(s).hostname}</a></>)}</dd></>)}
+    </dl>
+
+    <Socials website={d.website} socials={d.socials} maps={googleMapsUrl(space)} mapsTitle={d.address ? `Open ${d.address} in Google Maps` : `Find ${d.name} in Google Maps`} />
+
+    <p class="space-actions">
+      <a class="button" href={`/#${slug}`}>See it on the map</a>
+      <a href={reportUrl(space)}>Report a change</a>
+      <a href={editUrl(space)}>Edit on GitHub</a>
+    </p>
+  </article>
+
+  {nearby.length > 0 && (
+    <nav class="nearby" aria-label="Nearby spaces">
+      <h2>More in {city?.name ?? PROVINCES[d.province]}</h2>
+      <ul>{nearby.map((s) => <li><a href={spacePagePath(s)}>{s.data.name}</a></li>)}</ul>
+      <p><a href={city?.path ?? provincePath(d.province)}>All spaces in {city?.name ?? PROVINCES[d.province]}</a></p>
+    </nav>
+  )}
+</Base>

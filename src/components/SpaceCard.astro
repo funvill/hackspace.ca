@@ -38,7 +38,7 @@ const warn = d.warning;
   data-tags={[...tags.map((t) => t.key), ...aliasKeys(space)].join(' ')}
   data-search={searchText}
 >
-  <button class="card-toggle" type="button" aria-expanded="false" aria-controls={`${slug}-details`}>
+  <h3 class="card-h"><button class="card-toggle" type="button" aria-expanded="false" aria-controls={`${slug}-details`}>
     {warn
       ? <svg class="card-icon card-poison" viewBox="0 0 64 64" role="img" aria-label="Toxic warning">
           <polygon points="20,2 44,2 62,20 62,44 44,62 20,62 2,44 2,20" fill="#1f2328" />
@@ -60,7 +60,7 @@ const warn = d.warning;
         {(d.status === 'paused' || d.status === 'closed') && <span class={`status status-${d.status}`}>{STATUSES[d.status]}</span>}
       </span>
     </span>
-  </button>
+  </button></h3>
   <p class="tags">{shortTags.map((t) => <Tag tag={t} />)}</p>
   <div class="card-description"><Content /></div>
 

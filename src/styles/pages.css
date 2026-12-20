@@ -1,0 +1,28 @@
+/* Province, city and space pages, and the heading wrapper on cards. */
+.card-h { margin: 0; font: inherit; }
+
+.breadcrumbs ol { list-style: none; padding: 0; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .25rem; font-size: .9rem; color: var(--muted); }
+.breadcrumbs li + li::before { content: "›"; margin-right: .25rem; }
+
+.areas { margin-top: 2.5rem; font-size: .95rem; color: var(--muted); }
+.areas h2 { font-size: 1.15rem; color: var(--text); }
+.areas p { margin: .4rem 0; line-height: 1.8; }
+.area-cities { line-height: 1.8; }
+
+.area-list { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+.area-list li { border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; background: var(--bg); }
+.area-list li.closed { opacity: .7; }
+.area-list h2 { font-size: 1.1rem; margin: 0; }
+.area-list h2 a { text-decoration: none; }
+.area-list h2 a:hover { text-decoration: underline; }
+.area-meta { margin: .15rem 0 .5rem; font-size: .88rem; color: var(--muted); }
+.area-description { font-size: .92rem; }
+.area-description p { margin: 0; }
+.area-address { margin: .5rem 0 0; font-size: .85rem; color: var(--muted); }
+
+.space-page { max-width: 48rem; }
+.space-page .facts { margin: 1.5rem 0; }
+.space-page .socials { margin: 1rem 0; }
+.space-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: 1.5rem 0; }
+.nearby { margin-top: 2.5rem; border-top: 1px solid var(--border); }
+.nearby ul { padding-left: 1.2rem; columns: 2 16rem; }
