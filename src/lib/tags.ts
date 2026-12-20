@@ -25,7 +25,31 @@ export interface Tag {
   key: string;
   /** Plain-language label, e.g. British Columbia */
   label: string;
+  /** A small picture shown in the pill, e.g. 🚲 for a bike co-op */
+  icon?: string;
 }
+
+// One emoji per tag value, keyed by the value as written in front matter.
+// Places get none: their colour already sets them apart. Edit freely.
+export const TAG_ICONS: Partial<Record<Namespace, Record<string, string>>> = {
+  kind: {
+    hackerspace: '💻', makerspace: '🛠️', 'fab-lab': '🏭', 'library-makerspace': '📚', 'campus-makerspace': '🎓',
+    'tool-library': '🧰', 'repair-cafe': '🔧', 'community-shop': '🪚', 'artist-studios': '🎨', darkroom: '📷',
+    'glass-studio': '🔮', 'ceramics-studio': '🏺', 'print-shop': '🖨️', 'textile-studio': '🧵', 'bike-coop': '🚲',
+    'media-lab': '🎙️', 'bio-lab': '🧬', 'art-and-tech': '🎛️', 'innovation-hub': '💡', 'arts-centre': '🎭',
+  },
+  equipment: {
+    '3d-printer': '🧱', 'laser-cutter': '⚡', 'cnc-router': '⚙️', 'wood-shop': '🪵', 'metal-shop': '🔩', welding: '🔥',
+    electronics: '🔌', sewing: '🪡', ceramics: '🏺', glass: '🔮', darkroom: '📷', printmaking: '🖨️',
+    'media-studio': '🎬', computers: '🖥️', 'tool-lending': '🧰',
+  },
+  access: {
+    'public-drop-in': '🚪', 'open-night': '🌙', membership: '🪪', classes: '📝', 'students-only': '🎓', 'by-appointment': '📅',
+  },
+  cost: { free: '🆓', paid: '💲', 'sliding-scale': '⚖️' },
+  language: { French: '💬', English: '💬' },
+  status: { active: '✅', unverified: '❔', paused: '⏸️', closed: '🚫' },
+};
 
 /** "British Columbia" -> "BritishColumbia", "repair-cafe" -> "RepairCafe" */
 export const camel = (s: string) =>
@@ -39,7 +63,9 @@ export const camel = (s: string) =>
 
 export const tagKey = (ns: string, value: string) => `${ns.toLowerCase()}:${camel(value).toLowerCase()}`;
 
-const make = (ns: Namespace, value: string, label: string): Tag => ({ ns, value: camel(value), key: tagKey(ns, value), label });
+const make = (ns: Namespace, value: string, label: string): Tag => ({
+  ns, value: camel(value), key: tagKey(ns, value), label, icon: ns === 'tag' ? '🏷️' : TAG_ICONS[ns]?.[value],
+});
 
 export function spaceTags(space: Space): Tag[] {
   const d = space.data;
