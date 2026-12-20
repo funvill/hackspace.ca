@@ -111,7 +111,7 @@ input[type="search"] { width: 100%; }
   --card-tint: hsl(var(--hue) 70% 97.5%);
   --card-line: hsl(var(--hue) 55% 52%);
   position: relative; height: var(--card-height); overflow: hidden; display: flex; flex-direction: column; gap: .5rem;
-  border: 1px solid hsl(var(--hue) 35% 85%); border-top: 4px solid var(--card-line); border-radius: var(--radius);
+  border: 2px solid hsl(var(--hue) 45% 78%); border-radius: var(--radius);
   padding: 1rem; background: var(--card-tint); cursor: pointer;
   transition: border-color .15s, box-shadow .15s;
 }
@@ -172,11 +172,13 @@ input[type="search"] { width: 100%; }
 .resource-list { padding-left: 1.2rem; }
 .resource-list li { margin-bottom: .75rem; }
 
-/* Round 4: curated tags, search examples, group headings, open card under the map */
+/* Round 4: curated tags, search examples, group headings */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.focus-slot { list-style: none; padding: 0; margin: 0 0 1rem; }
-.focus-slot:empty { display: none; }
-.focus-slot .card { height: auto; animation: none; }
+/* Opened card: facts beside a small map */
+.details-body { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.details-body:has(.card-minimap) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.details-body .card-minimap { order: 2; height: 16rem; border-radius: 6px; border: 1px solid hsl(var(--hue) 35% 85%); overflow: hidden; }
+@media (max-width: 720px) { .details-body:has(.card-minimap) { grid-template-columns: 1fr; } }
 .curated { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
 .curated .tag { font-size: .85rem; padding: .2rem .75rem; }
 .search-icon { position: absolute; left: .75rem; top: 50%; width: 1.15rem; height: 1.15rem; transform: translateY(-50%); fill: var(--muted); pointer-events: none; }
@@ -192,3 +194,4 @@ input[type="search"] { width: 100%; }
 .group-head:first-child { margin-top: 0; }
 .group-head h2 { margin: 0; font-size: 1.25rem; }
 .group-head span { color: var(--muted); font-size: .9rem; }
+.details-body .facts { align-self: start; }

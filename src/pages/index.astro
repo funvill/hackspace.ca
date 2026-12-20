@@ -26,7 +26,7 @@ const groups = (Object.keys(NAMESPACES) as (keyof typeof NAMESPACES)[])
 // tag that no space has is left out.
 const CURATED = [
   'kind:Hackerspace', 'kind:Makerspace', 'kind:FabLab', 'kind:ToolLibrary', 'kind:LibraryMakerspace', 'kind:CampusMakerspace',
-  'kind:ArtistStudios', 'equipment:LaserCutter', 'equipment:3dPrinter', 'equipment:WoodShop', 'access:PublicDropIn',
+  'kind:ArtistStudios', 'kind:ArtsCentre', 'equipment:LaserCutter', 'equipment:3dPrinter', 'equipment:WoodShop', 'access:PublicDropIn',
   'cost:Free', 'language:French', 'location:MetroVancouver', 'location:Toronto', 'location:Montreal', 'location:Calgary',
 ];
 const curated = CURATED.map((tok) => counts.get(tok.toLowerCase())).filter((c) => c !== undefined);
@@ -47,8 +47,6 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
   </p>
 
   <SpaceMap />
-
-  <ul id="focus-slot" class="focus-slot" aria-live="polite"></ul>
 
   <section class="curated" aria-label="Popular tags">
     {curated.map(({ tag, n }) => <Tag tag={tag} count={n} />)}
@@ -127,7 +125,6 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
   const suggest = $('suggest');
   const tagInfo: TagInfo[] = JSON.parse($('tag-data').textContent!);
   const byKey = new Map(tagInfo.map((t) => [t.key, t]));
-  const slot = $('focus-slot');
   const cardTags = new Map(cards.map((c) => [c, new Set(c.dataset.tags!.split(' '))]));
   // Other words people may reach for.
   const NS_ALIAS: Record<string, string> = { province: 'location', territory: 'location', city: 'location', region: 'location', type: 'kind', lang: 'language' };
@@ -168,7 +165,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
         query.words.every((w) => d.search!.includes(w)) &&
         !query.notWords.some((w) => d.search!.includes(w)) &&
         (inactive.checked || statusAsked || (d.status !== 'closed' && d.status !== 'paused'));
-      c.hidden = !show && c.parentElement !== slot;
+      c.hidden = !show && !c.classList.contains('expanded');
       if (show) visible.push(d.slug!);
     }
     const name = (a: HTMLElement, b: HTMLElement) => a.dataset.name!.localeCompare(b.dataset.name!);
@@ -192,11 +189,10 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     const group = groupOf[sort.value];
     let last = '';
     for (const c of cards.sort(by[sort.value] ?? by.random)) {
-      if (c.parentElement === slot) continue;
       if (group && !c.hidden) {
         const g = group(c);
         if (g !== last) {
-          const n = cards.filter((x) => !x.hidden && x.parentElement !== slot && group(x) === g).length;
+          const n = cards.filter((x) => !x.hidden && group(x) === g).length;
           const h = document.createElement('li');
           h.className = 'group-head';
           h.setAttribute('role', 'presentation');
@@ -337,22 +333,18 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     card.querySelector('.card-toggle')!.setAttribute('aria-expanded', String(open));
     (card.querySelector('.card-details') as HTMLElement).hidden = !open;
   }
-  // The open card moves up under the map, so the map and the card are both
-  // on screen. Closing it puts it back in the list.
-  function openCard(slug: string) {
+  // Open one card at a time, in place. It shows a small map of its own.
+  function openCard(slug: string, block: ScrollLogicalPosition = 'start') {
     const card = cards.find((c) => c.dataset.slug === slug);
     if (!card) return;
     for (const c of cards) if (c !== card && c.classList.contains('expanded')) closeCard(c, false);
     card.hidden = false;
     setExpanded(card, true);
-    slot.replaceChildren(card);
-    apply();
-    if (!document.fullscreenElement) document.getElementById('map')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!document.fullscreenElement) card.scrollIntoView({ behavior: 'smooth', block });
     document.dispatchEvent(new CustomEvent('spaces:focus', { detail: slug }));
   }
   function closeCard(card: HTMLLIElement, refresh = true) {
     setExpanded(card, false);
-    list.appendChild(card);
     if (refresh) apply();
     history.replaceState(null, '', location.pathname + location.search);
     document.dispatchEvent(new CustomEvent('spaces:focus', { detail: '' }));
@@ -373,7 +365,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
       if (target.closest('.card-toggle, .more')) closeCard(card);
       return;
     }
-    openCard(card.dataset.slug!);
+    openCard(card.dataset.slug!, 'nearest');
     history.replaceState(null, '', location.pathname + location.search + `#${card.dataset.slug}`);
   });
 

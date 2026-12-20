@@ -3,7 +3,7 @@
 // tiles from OpenFreeMap (free, no API key; OpenStreetMap data).
 ---
 <div id="map" class="map" role="region" aria-label="Map of creative spaces"></div>
-<p class="map-note">Most pins are placed at the city centre until the street address is mapped. Map data © OpenStreetMap contributors.</p>
+<p class="map-note">Spaces without a street address on file aren't on the map. Map data © OpenStreetMap contributors.</p>
 
 <script>
   import * as maplibregl from 'maplibre-gl';
@@ -42,6 +42,26 @@
   fullscreen.on('fullscreenstart', () => map.cooperativeGestures.disable());
   fullscreen.on('fullscreenend', () => map.cooperativeGestures.enable());
 
+  // A small map inside each opened card that has a street address.
+  const STYLE = 'https://tiles.openfreemap.org/styles/positron';
+  const PLAIN = { version: 8 as const, sources: {}, layers: [{ id: 'bg', type: 'background' as const, paint: { 'background-color': '#e8eef3' } }] };
+  document.addEventListener('spaces:focus', (e) => {
+    const slug = (e as CustomEvent<string>).detail;
+    const box = slug ? document.querySelector<HTMLElement>(`[id="${CSS.escape(slug)}"] .card-minimap`) : null;
+    if (!box || box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const center: [number, number] = [Number(box.dataset.lng), Number(box.dataset.lat)];
+    const mini = new maplibregl.Map({ container: box, style: STYLE, center, zoom: 15, cooperativeGestures: true, attributionControl: { compact: true } });
+    let plain = false;
+    mini.on('error', () => {
+      if (plain || mini.isStyleLoaded()) return;
+      plain = true;
+      mini.setStyle(PLAIN);
+    });
+    mini.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+    new maplibregl.Marker({ color: '#f76707' }).setLngLat(center).addTo(mini);
+  });
+
   let all: Feature[] = [];
   let popup: maplibregl.Popup | undefined;
   let visible: Set<string> | null = null;
@@ -60,30 +80,18 @@
   map.on('load', async () => {
     const res = await fetch('/spaces.json');
     const spaces: Array<{ slug: string; name: string; city?: string; url: string; kinds: string[]; geo?: { lat: number; lng: number }; geo_precision?: 'address' | 'city' }> = await res.json();
-    // Spaces placed only at a city centre share a point; fan them out a
-    // little so each one can be clicked. This is display only.
-    const seen = new Map<string, number>();
+    // Only spaces with a street address go on the map; a city-centre pin
+    // would put the space in the wrong place.
     all = spaces
-      .filter((s) => s.geo)
+      .filter((s) => s.geo && s.geo_precision === 'address')
       .map((s) => {
-        let { lat, lng } = s.geo!;
-        if (s.geo_precision === 'city') {
-          const key = `${lat},${lng}`;
-          const i = seen.get(key) ?? 0;
-          seen.set(key, i + 1);
-          if (i > 0) {
-            const angle = i * 2.4;
-            const r = 0.006 * Math.sqrt(i);
-            lat += r * Math.sin(angle);
-            lng += (r * Math.cos(angle)) / Math.cos((lat * Math.PI) / 180);
-          }
-        }
+        const { lat, lng } = s.geo!;
         return {
           type: 'Feature' as const,
           geometry: { type: 'Point' as const, coordinates: [lng, lat] },
           properties: {
             slug: s.slug, name: s.name, city: s.city ?? '', url: s.url, kinds: s.kinds.join(', '),
-            approx: s.geo_precision === 'city',
+            approx: false,
           },
         };
       });
@@ -137,7 +145,7 @@
       box.append(title);
       const sub = document.createElement('div');
       sub.className = 'popup-sub';
-      sub.textContent = f.properties.city + (f.properties.approx ? ' (pin at city centre)' : '');
+      sub.textContent = f.properties.city;
       box.append(sub);
       if (document.fullscreenElement) {
         const btn = document.createElement('button');

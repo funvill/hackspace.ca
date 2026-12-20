@@ -37,6 +37,7 @@ export const KINDS = {
   'bio-lab': 'Community bio lab',
   'art-and-tech': 'Art and technology centre',
   'innovation-hub': 'Innovation hub',
+  'arts-centre': 'Community arts centre',
 } as const;
 
 export const STATUSES = {
