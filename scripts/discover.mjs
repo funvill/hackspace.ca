@@ -28,10 +28,10 @@ const OSM_FILTERS = [
 ];
 
 // Public Overpass servers; if one can't be reached, the next is tried.
+// (overpass.kumi.systems now redirects to private.coffee, so it's left out.)
 const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];
 
@@ -52,7 +52,13 @@ async function osm() {
           signal: AbortSignal.timeout(240_000),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        ({ elements } = await res.json());
+        const text = await res.text();
+        // Overpass reports server errors as an XML or HTML page, even with out:json.
+        if (!text.trimStart().startsWith('{')) {
+          const why = text.match(/Error<\/strong>:\s*([^<]+)/)?.[1] ?? text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120);
+          throw new Error(`server error: ${why.trim()}`);
+        }
+        ({ elements } = JSON.parse(text));
       } catch (e) {
         console.warn(`  osm ${kind}: ${new URL(server).host} failed (${e.cause?.code ?? e.message})`);
         await new Promise((r) => setTimeout(r, 3_000));
