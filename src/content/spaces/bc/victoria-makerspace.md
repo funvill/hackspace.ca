@@ -8,6 +8,8 @@ region: "Vancouver Island"
 geo: { lat: 48.4284, lng: -123.3656 }
 geo_precision: "city"
 website: "https://makerspace.ca/"
+socials:
+  facebook: "https://facebook.com/VicMakerspace"
 access: ["membership"]
 added: 2022-10-22
 ---

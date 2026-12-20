@@ -6,7 +6,7 @@ province: "AB"
 city: "Edmonton"
 geo: { lat: 53.5461, lng: -113.4938 }
 geo_precision: "city"
-website: "https://edmontontoollibrary.myturn.com/library/"
+website: "https://www.edmontontoollibrary.ca/"
 equipment: ["tool-lending"]
 added: 2026-01-22
 ---

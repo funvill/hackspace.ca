@@ -10,9 +10,9 @@ geo: { lat: 49.2827, lng: -123.1207 }
 geo_precision: "city"
 website: "https://www.vivomediaarts.com/"
 socials:
-  x: "https://x.com/vivomediaarts"
   instagram: "https://www.instagram.com/vivomediaarts"
   facebook: "https://www.facebook.com/vivomediaarts"
+  x: "https://x.com/vivomediaarts"
 access: ["membership", "classes"]
 equipment: ["media-studio", "computers"]
 founded: 1973

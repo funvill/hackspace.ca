@@ -7,6 +7,9 @@ city: "Montréal"
 geo: { lat: 45.5019, lng: -73.5674 }
 geo_precision: "city"
 website: "https://foulab.org/"
+socials:
+  facebook: "https://www.facebook.com/groups/144161830009"
+  mastodon: "https://chaos.social/@foulab"
 access: ["membership"]
 languages: ["en", "fr"]
 added: 2022-10-22

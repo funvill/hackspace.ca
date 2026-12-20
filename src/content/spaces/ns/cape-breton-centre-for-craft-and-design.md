@@ -5,6 +5,10 @@ status: "unverified"
 province: "NS"
 region: "Cape Breton"
 website: "https://capebretoncraft.com/about-us/"
+socials:
+  instagram: "https://www.instagram.com/capebretoncraft/"
+  facebook: "https://www.facebook.com/capebretoncentreforcraftanddesign"
+  youtube: "https://www.youtube.com/user/capebretoncraft"
 access: ["membership"]
 added: 2026-01-22
 ---

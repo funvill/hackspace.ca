@@ -11,8 +11,11 @@ geo: { lat: 49.2827, lng: -123.1207 }
 geo_precision: "city"
 website: "https://www.icoaat.com/"
 socials:
-  x: "https://x.com/icoaat"
   instagram: "https://www.instagram.com/icoaat"
+  facebook: "https://www.facebook.com/icoaat/"
+  x: "https://x.com/icoaat"
+  youtube: "https://www.youtube.com/channel/UCNLhI_wilaNiOfbC41PSFdw/videos"
+  meetup: "https://www.meetup.com/icoaat/"
 access: ["classes"]
 added: 2022-10-22
 ---

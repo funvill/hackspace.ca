@@ -7,6 +7,10 @@ city: "Montréal"
 geo: { lat: 45.5019, lng: -73.5674 }
 geo_precision: "city"
 website: "https://www.batiment7.org/"
+socials:
+  instagram: "https://www.instagram.com/batiment7anous/"
+  facebook: "https://www.facebook.com/batimentsept/"
+  youtube: "https://www.youtube.com/channel/UCZr_KfUy8djHxM9Ky9fagUw"
 languages: ["fr"]
 added: 2026-01-22
 ---

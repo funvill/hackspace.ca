@@ -1,0 +1,9 @@
+---
+// A clickable tag. Clicking adds `ns:Value` to the filter (or removes it).
+import type { Tag } from '../lib/tags';
+interface Props { tag: Tag; count?: number }
+const { tag, count } = Astro.props;
+---
+<button type="button" class={`tag tag-${tag.ns}`} data-tag={tag.key} data-token={`${tag.ns}:${tag.value}`} title={`${tag.ns}:${tag.value}`}>
+  {tag.label}{count !== undefined && <span class="tag-count">{count}</span>}
+</button>

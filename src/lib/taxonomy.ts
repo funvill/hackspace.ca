@@ -89,6 +89,11 @@ export const SOCIALS = [
   'youtube',
   'github',
   'meetup',
+  'tiktok',
+  'threads',
+  'linkedin',
+  'twitch',
+  'patreon',
 ] as const;
 
 export type Province = keyof typeof PROVINCES;

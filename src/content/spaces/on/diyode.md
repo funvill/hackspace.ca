@@ -8,6 +8,10 @@ address: "700 York Rd, Guelph, ON"
 geo: { lat: 43.5448, lng: -80.2482 }
 geo_precision: "city"
 website: "https://diyode.com/blog/"
+socials:
+  instagram: "https://www.instagram.com/diyodecommunityworkshop/"
+  facebook: "https://www.facebook.com/diyode"
+  youtube: "https://www.youtube.com/@DIYodeCommunityWorkshop"
 equipment: ["wood-shop", "metal-shop", "electronics"]
 added: 2022-10-22
 ---

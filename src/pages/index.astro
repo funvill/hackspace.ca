@@ -2,15 +2,27 @@
 import Base from '../layouts/Base.astro';
 import SpaceCard from '../components/SpaceCard.astro';
 import SpaceMap from '../components/SpaceMap.astro';
+import Tag from '../components/Tag.astro';
 import { getSpaces } from '../lib/spaces';
-import { KINDS, PROVINCES } from '../lib/taxonomy';
+import { NAMESPACES, spaceTags, type Tag as TagT } from '../lib/tags';
 
 const spaces = await getSpaces();
-const usedProvinces = Object.entries(PROVINCES).filter(([code]) => spaces.some((s) => s.data.province === code));
-const kindCounts = Object.entries(KINDS)
-  .map(([k, label]) => ({ k, label, n: spaces.filter((s) => s.data.kinds.includes(k as keyof typeof KINDS)).length }))
-  .filter((x) => x.n > 0)
-  .sort((a, b) => b.n - a.n);
+
+// Every tag in use, with how many spaces have it, grouped by namespace.
+const counts = new Map<string, { tag: TagT; n: number }>();
+for (const s of spaces) for (const t of spaceTags(s)) {
+  const c = counts.get(t.key) ?? { tag: t, n: 0 };
+  c.n++;
+  counts.set(t.key, c);
+}
+const groups = (Object.keys(NAMESPACES) as (keyof typeof NAMESPACES)[])
+  .map((ns) => ({
+    ns,
+    label: NAMESPACES[ns],
+    tags: [...counts.values()].filter((c) => c.tag.ns === ns).sort((a, b) => b.n - a.n || a.tag.label.localeCompare(b.tag.label)),
+  }))
+  .filter((g) => g.tags.length > 0);
+const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token: `${tag.ns}:${tag.value}`, label: tag.label, n }));
 ---
 <Base>
   <h1>Creative spaces across Canada</h1>
@@ -23,18 +35,17 @@ const kindCounts = Object.entries(KINDS)
 
   <section class="filters" aria-label="Filter spaces">
     <div class="filter-row">
-      <label class="grow">Search
-        <input type="search" id="q" placeholder="Name, city, equipment…" autocomplete="off" />
-      </label>
-      <label>Province or territory
-        <select id="province">
-          <option value="">All of Canada</option>
-          {usedProvinces.map(([code, name]) => <option value={code}>{name}</option>)}
-        </select>
-      </label>
+      <div class="search">
+        <label for="q">Filter by tag or word</label>
+        <input type="search" id="q" placeholder="location:BritishColumbia kind:Makerspace laser" autocomplete="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" />
+        <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+      </div>
       <label>Sort by
         <select id="sort">
-          <option value="status">Active first</option>
+          <option value="random">Shuffled</option>
+          <option value="location">Location</option>
+          <option value="kind">Kind of space</option>
           <option value="name">Name</option>
           <option value="verified">Recently verified</option>
           <option value="added">Newest added</option>
@@ -42,23 +53,21 @@ const kindCounts = Object.entries(KINDS)
       </label>
     </div>
 
-    <div class="tag-filter">
-      <div class="tag-filter-head">
-        <span>Kind of space</span>
-        <span class="match" role="radiogroup" aria-label="Match tags">
-          <label><input type="radio" name="match" value="any" checked /> any tag</label>
-          <label><input type="radio" name="match" value="all" /> all tags</label>
-        </span>
-        <button type="button" class="link-button" id="clear-tags" hidden>Clear tags</button>
-      </div>
-      <div class="tag-options" id="tag-options">
-        {kindCounts.map(({ k, label, n }) => (
-          <button type="button" class="tag tag-option" data-kind={k} aria-pressed="false">
-            {label} <span class="tag-count">{n}</span>
-          </button>
-        ))}
-      </div>
-    </div>
+    <div class="active-tags" id="active-tags" hidden></div>
+
+    <details class="tag-browser">
+      <summary>Browse tags</summary>
+      <p class="hint">
+        Click a tag to add it. Tags of the same kind widen the list (<code>location:Alberta location:BritishColumbia</code> shows both);
+        different kinds narrow it. Put a minus in front to leave a tag out, like <code>-kind:ToolLibrary</code>.
+      </p>
+      {groups.map((g) => (
+        <div class="tag-group">
+          <h2>{g.label} <code>{g.ns}:</code></h2>
+          <div class="tag-options">{g.tags.map(({ tag, n }) => <Tag tag={tag} count={n} />)}</div>
+        </div>
+      ))}
+    </details>
 
     <label class="check"><input type="checkbox" id="inactive" /> Show closed and paused spaces</label>
   </section>
@@ -73,63 +82,195 @@ const kindCounts = Object.entries(KINDS)
     Looking for Vancouver options? This community write-up lists alternatives:
     <a href="https://blog.abluestar.com/alternatives-to-the-vancouver-hackspace/">Alternatives to the Vancouver HackSpace</a>.
   </p>
+  <script type="application/json" id="tag-data" set:html={JSON.stringify(tagData)} />
 </Base>
 
 <script>
+  import { tagKey } from '../lib/tags';
+
+  type TagInfo = { key: string; token: string; label: string; n: number };
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const list = $('cards');
   const cards = Array.from(list.querySelectorAll<HTMLLIElement>('.card'));
   const q = $<HTMLInputElement>('q');
-  const province = $<HTMLSelectElement>('province');
   const sort = $<HTMLSelectElement>('sort');
   const inactive = $<HTMLInputElement>('inactive');
-  const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tag-option'));
-  const clearTags = $<HTMLButtonElement>('clear-tags');
-  const selected = new Set<string>();
-  const statusRank: Record<string, number> = { active: 0, unverified: 1, paused: 2, closed: 3 };
+  const active = $('active-tags');
+  const suggest = $('suggest');
+  const tagInfo: TagInfo[] = JSON.parse($('tag-data').textContent!);
+  const byKey = new Map(tagInfo.map((t) => [t.key, t]));
+  const cardTags = new Map(cards.map((c) => [c, new Set(c.dataset.tags!.split(' '))]));
+  // Other words people may reach for.
+  const NS_ALIAS: Record<string, string> = { province: 'location', territory: 'location', city: 'location', region: 'location', type: 'kind', lang: 'language' };
+  const NAMESPACES = new Set(['location', 'kind', 'equipment', 'access', 'cost', 'language', 'status', 'tag']);
 
-  const matchMode = () => (document.querySelector<HTMLInputElement>('input[name="match"]:checked')?.value ?? 'any');
+  // Shuffle once per visit so no space always comes first.
+  const rank = new Map(cards.map((c) => [c, Math.random()]));
+
+  type Query = { tags: Map<string, string[]>; not: string[]; words: string[]; notWords: string[]; tokens: string[] };
+  function parse(text: string): Query {
+    const out: Query = { tags: new Map(), not: [], words: [], notWords: [], tokens: [] };
+    for (const raw of text.trim().split(/\s+/).filter(Boolean)) {
+      const neg = raw.startsWith('-') && raw.length > 1;
+      const tok = neg ? raw.slice(1) : raw;
+      const i = tok.indexOf(':');
+      const ns = i > 0 ? (NS_ALIAS[tok.slice(0, i).toLowerCase()] ?? tok.slice(0, i).toLowerCase()) : '';
+      if (ns && NAMESPACES.has(ns) && tok.length > i + 1) {
+        const key = tagKey(ns, tok.slice(i + 1));
+        out.tokens.push(raw);
+        if (neg) out.not.push(key);
+        else out.tags.set(ns, [...(out.tags.get(ns) ?? []), key]);
+      } else if (neg) out.notWords.push(tok.toLowerCase());
+      else out.words.push(tok.toLowerCase());
+    }
+    return out;
+  }
 
   function apply() {
-    const text = q.value.trim().toLowerCase();
-    const words = text ? text.split(/\s+/) : [];
-    const mode = matchMode();
+    const query = parse(q.value);
+    const statusAsked = query.tags.has('status');
     const visible: string[] = [];
     for (const c of cards) {
       const d = c.dataset;
-      const kinds = d.kinds!.split(' ');
-      const tagOk =
-        selected.size === 0 ||
-        (mode === 'all' ? [...selected].every((k) => kinds.includes(k)) : [...selected].some((k) => kinds.includes(k)));
+      const has = cardTags.get(c)!;
       const show =
-        tagOk &&
-        words.every((w) => d.search!.includes(w)) &&
-        (!province.value || d.province === province.value) &&
-        (inactive.checked || (d.status !== 'closed' && d.status !== 'paused'));
+        [...query.tags.values()].every((keys) => keys.some((k) => has.has(k))) &&
+        !query.not.some((k) => has.has(k)) &&
+        query.words.every((w) => d.search!.includes(w)) &&
+        !query.notWords.some((w) => d.search!.includes(w)) &&
+        (inactive.checked || statusAsked || (d.status !== 'closed' && d.status !== 'paused'));
       c.hidden = !show;
       if (show) visible.push(d.slug!);
     }
-    const by: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
-      name: (a, b) => a.dataset.name!.localeCompare(b.dataset.name!),
-      verified: (a, b) => (b.dataset.verified ?? '').localeCompare(a.dataset.verified ?? ''),
-      added: (a, b) => b.dataset.added!.localeCompare(a.dataset.added!),
-      status: (a, b) => statusRank[a.dataset.status!] - statusRank[b.dataset.status!] || a.dataset.name!.localeCompare(b.dataset.name!),
+    const name = (a: HTMLElement, b: HTMLElement) => a.dataset.name!.localeCompare(b.dataset.name!);
+    const by: Record<string, (a: HTMLLIElement, b: HTMLLIElement) => number> = {
+      random: (a, b) => rank.get(a)! - rank.get(b)!,
+      location: (a, b) => a.dataset.location!.localeCompare(b.dataset.location!) || name(a, b),
+      kind: (a, b) => a.dataset.kind!.localeCompare(b.dataset.kind!) || name(a, b),
+      name,
+      verified: (a, b) => (b.dataset.verified ?? '').localeCompare(a.dataset.verified ?? '') || name(a, b),
+      added: (a, b) => b.dataset.added!.localeCompare(a.dataset.added!) || name(a, b),
     };
-    cards.sort(by[sort.value] ?? by.status).forEach((c) => list.appendChild(c));
+    cards.sort(by[sort.value] ?? by.random).forEach((c) => list.appendChild(c));
 
-    for (const b of tagButtons) b.setAttribute('aria-pressed', String(selected.has(b.dataset.kind!)));
-    for (const t of list.querySelectorAll<HTMLElement>('.card .tag')) t.classList.toggle('selected', selected.has(t.dataset.kind!));
-    clearTags.hidden = selected.size === 0;
+    // Highlight chosen tags everywhere, and list them as removable pills.
+    const chosen = new Set([...query.tags.values()].flat());
+    for (const t of document.querySelectorAll<HTMLElement>('.tag[data-tag]')) {
+      t.classList.toggle('selected', chosen.has(t.dataset.tag!));
+      t.classList.toggle('excluded', query.not.includes(t.dataset.tag!));
+      t.setAttribute('aria-pressed', String(chosen.has(t.dataset.tag!)));
+    }
+    active.replaceChildren(
+      ...query.tokens.map((tok) => {
+        const neg = tok.startsWith('-');
+        const p = parse(tok);
+        const key = neg ? p.not[0] : [...p.tags.values()][0][0];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill' + (neg ? ' pill-not' : '') + (byKey.has(key) ? '' : ' pill-unknown');
+        b.title = byKey.has(key) ? `Remove ${tok}` : `No space has ${tok.replace(/^-/, '')}. Remove it`;
+        b.dataset.remove = tok;
+        b.textContent = (neg ? 'not ' : '') + (byKey.get(key)?.label ?? tok.replace(/^-/, ''));
+        return b;
+      }),
+    );
+    active.hidden = query.tokens.length === 0;
+
     $('count').textContent = `${visible.length} of ${cards.length} spaces`;
     $('empty').hidden = visible.length > 0;
+    const url = new URL(location.href);
+    if (q.value.trim()) url.searchParams.set('q', q.value.trim());
+    else url.searchParams.delete('q');
+    if (sort.value !== 'random') url.searchParams.set('sort', sort.value);
+    else url.searchParams.delete('sort');
+    history.replaceState(null, '', url);
     document.dispatchEvent(new CustomEvent('spaces:filter', { detail: visible }));
   }
 
-  function toggleTag(kind: string) {
-    if (selected.has(kind)) selected.delete(kind);
-    else selected.add(kind);
+  /** Add a tag token to the filter, or take it out if it's already there. */
+  function toggleToken(token: string) {
+    const key = parse(token).tags.values().next().value?.[0];
+    const parts = q.value.trim().split(/\s+/).filter(Boolean);
+    const kept = parts.filter((p) => {
+      const pq = parse(p);
+      return !([...pq.tags.values()].flat().includes(key!) || pq.not.includes(key!));
+    });
+    q.value = (kept.length === parts.length ? [...parts, token] : kept).join(' ');
     apply();
   }
+  function removeToken(token: string) {
+    const parts = q.value.trim().split(/\s+/);
+    parts.splice(parts.indexOf(token), 1);
+    q.value = parts.join(' ');
+    apply();
+  }
+
+  // Suggestions for the word being typed.
+  let options: TagInfo[] = [];
+  let pick = -1;
+  function showSuggestions() {
+    const word = q.value.slice(0, q.selectionStart ?? q.value.length).split(/\s+/).pop() ?? '';
+    const typed = word.replace(/^-/, '').toLowerCase();
+    if (typed.length < 2) return hideSuggestions();
+    const plain = typed.replace(/[^a-z0-9:]/g, '');
+    options = tagInfo
+      .filter((t) => t.key.includes(plain) || t.label.toLowerCase().includes(typed.replace(/^[a-z]+:/, '')))
+      .sort((a, b) => Number(b.key.split(':')[1].startsWith(plain.split(':').pop()!)) - Number(a.key.split(':')[1].startsWith(plain.split(':').pop()!)) || b.n - a.n)
+      .slice(0, 8);
+    if (!options.length) return hideSuggestions();
+    pick = -1;
+    suggest.replaceChildren(
+      ...options.map((t, i) => {
+        const li = document.createElement('li');
+        li.role = 'option';
+        li.id = `suggest-${i}`;
+        li.dataset.i = String(i);
+        const code = document.createElement('code');
+        code.textContent = t.token;
+        const n = document.createElement('span');
+        n.className = 'tag-count';
+        n.textContent = String(t.n);
+        li.append(code, ' ', t.label, ' ', n);
+        return li;
+      }),
+    );
+    suggest.hidden = false;
+    q.setAttribute('aria-expanded', 'true');
+  }
+  function hideSuggestions() {
+    suggest.hidden = true;
+    q.setAttribute('aria-expanded', 'false');
+    q.removeAttribute('aria-activedescendant');
+    pick = -1;
+  }
+  function choose(i: number) {
+    const end = q.selectionStart ?? q.value.length;
+    const before = q.value.slice(0, end);
+    const start = before.search(/\S+$/);
+    const neg = before.slice(start).startsWith('-') ? '-' : '';
+    q.value = q.value.slice(0, start) + neg + options[i].token + ' ' + q.value.slice(end).trimStart();
+    hideSuggestions();
+    apply();
+    q.focus();
+  }
+  q.addEventListener('input', () => { apply(); showSuggestions(); });
+  q.addEventListener('keydown', (e) => {
+    if (suggest.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      pick = (pick + (e.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length;
+      suggest.querySelectorAll('li').forEach((li, i) => li.classList.toggle('active', i === pick));
+      q.setAttribute('aria-activedescendant', `suggest-${pick}`);
+    } else if ((e.key === 'Enter' || e.key === 'Tab') && pick >= 0) {
+      e.preventDefault();
+      choose(pick);
+    } else if (e.key === 'Escape') hideSuggestions();
+  });
+  suggest.addEventListener('mousedown', (e) => {
+    const li = (e.target as HTMLElement).closest('li');
+    if (li) { e.preventDefault(); choose(Number(li.dataset.i)); }
+  });
+  q.addEventListener('blur', () => setTimeout(hideSuggestions, 100));
 
   // Expand one card at a time.
   function setExpanded(card: HTMLLIElement, open: boolean) {
@@ -141,40 +282,50 @@ const kindCounts = Object.entries(KINDS)
     const card = cards.find((c) => c.dataset.slug === slug);
     if (!card) return;
     for (const c of cards) if (c !== card) setExpanded(c, false);
-    if (card.hidden) { card.hidden = false; }
+    card.hidden = false;
     setExpanded(card, true);
-    if (scroll) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (scroll && !document.fullscreenElement) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     document.dispatchEvent(new CustomEvent('spaces:focus', { detail: slug }));
   }
+  function closeCard(card: HTMLLIElement) {
+    setExpanded(card, false);
+    history.replaceState(null, '', location.pathname + location.search);
+    document.dispatchEvent(new CustomEvent('spaces:focus', { detail: '' }));
+  }
 
-  list.addEventListener('click', (e) => {
+  document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
-    const tag = target.closest<HTMLElement>('.card .tag');
-    if (tag) { toggleTag(tag.dataset.kind!); return; }
+    const tag = target.closest<HTMLElement>('.tag[data-token]');
+    if (tag) { toggleToken(tag.dataset.token!); return; }
+    const pill = target.closest<HTMLElement>('.pill');
+    if (pill) { removeToken(pill.dataset.remove!); return; }
     if (target.closest('a')) return;
     const card = target.closest<HTMLLIElement>('.card');
     if (!card) return;
     if (card.classList.contains('expanded')) {
-      if (target.closest('.card-toggle, .more')) { setExpanded(card, false); history.replaceState(null, '', location.pathname + location.search); }
+      if (target.closest('.card-toggle, .more')) closeCard(card);
       return;
     }
     openCard(card.dataset.slug!, false);
-    history.replaceState(null, '', `#${card.dataset.slug}`);
+    history.replaceState(null, '', location.pathname + location.search + `#${card.dataset.slug}`);
   });
 
-  for (const b of tagButtons) b.addEventListener('click', () => toggleTag(b.dataset.kind!));
-  clearTags.addEventListener('click', () => { selected.clear(); apply(); });
-  for (const el of [q, province, sort, inactive, ...document.querySelectorAll<HTMLInputElement>('input[name="match"]')])
-    el.addEventListener('input', apply);
+  for (const el of [sort, inactive]) el.addEventListener('input', apply);
 
   window.addEventListener('hashchange', () => openCard(location.hash.slice(1)));
   document.addEventListener('spaces:select', (e) => {
     const slug = (e as CustomEvent<string>).detail;
-    history.replaceState(null, '', `#${slug}`);
+    history.replaceState(null, '', location.pathname + location.search + `#${slug}`);
     openCard(slug);
   });
-  document.addEventListener('spaces:map-ready', apply);
+  document.addEventListener('spaces:map-ready', () => {
+    apply();
+    if (location.hash) document.dispatchEvent(new CustomEvent('spaces:focus', { detail: decodeURIComponent(location.hash.slice(1)) }));
+  });
 
+  const params = new URLSearchParams(location.search);
+  q.value = params.get('q') ?? '';
+  if (params.get('sort')) sort.value = params.get('sort')!;
   apply();
   if (location.hash) openCard(decodeURIComponent(location.hash.slice(1)));
 </script>

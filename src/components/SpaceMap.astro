@@ -34,6 +34,13 @@
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false }));
+  // Full screen: the page scrolls normally, so pinch and scroll only zoom
+  // with a modifier key. In full screen the map has the whole screen, so let
+  // scrolling zoom it directly.
+  const fullscreen = new maplibregl.FullscreenControl({ container: el });
+  map.addControl(fullscreen);
+  fullscreen.on('fullscreenstart', () => map.cooperativeGestures.disable());
+  fullscreen.on('fullscreenend', () => map.cooperativeGestures.enable());
 
   let all: Feature[] = [];
   let popup: maplibregl.Popup | undefined;
@@ -97,6 +104,17 @@
       paint: { 'circle-color': accent, 'circle-radius': 7, 'circle-stroke-width': 2, 'circle-stroke-color': '#ffffff' },
     });
 
+    // The chosen space sits in its own source so it shows even inside a cluster.
+    map.addSource('selected', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({
+      id: 'selected-halo', type: 'circle', source: 'selected',
+      paint: { 'circle-color': '#f76707', 'circle-opacity': 0.25, 'circle-radius': 22 },
+    });
+    map.addLayer({
+      id: 'selected', type: 'circle', source: 'selected',
+      paint: { 'circle-color': '#f76707', 'circle-radius': 10, 'circle-stroke-width': 3, 'circle-stroke-color': '#ffffff' },
+    });
+
     map.on('click', 'clusters', async (e) => {
       const f = e.features![0];
       const src = map.getSource('spaces') as maplibregl.GeoJSONSource;
@@ -107,17 +125,39 @@
       const f = e.features![0] as unknown as Feature;
       document.dispatchEvent(new CustomEvent('spaces:select', { detail: f.properties.slug }));
     });
-    document.addEventListener('spaces:focus', (e) => {
-      const f = all.find((x) => x.properties.slug === (e as CustomEvent<string>).detail);
-      if (!f) return;
+    const showSelected = (slug: string) => {
       popup?.remove();
-      popup = new maplibregl.Popup({ closeButton: false })
+      const f = all.find((x) => x.properties.slug === slug);
+      (map.getSource('selected') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: f ? [f] : [] });
+      if (!f) return;
+      // Built from text nodes: names come from contributors' markdown.
+      const box = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = f.properties.name;
+      box.append(title);
+      const sub = document.createElement('div');
+      sub.className = 'popup-sub';
+      sub.textContent = f.properties.city + (f.properties.approx ? ' (pin at city centre)' : '');
+      box.append(sub);
+      if (document.fullscreenElement) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'link-button';
+        btn.textContent = 'Show details';
+        btn.addEventListener('click', async () => {
+          await document.exitFullscreen();
+          document.getElementById(f.properties.slug)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        box.append(btn);
+      }
+      popup = new maplibregl.Popup({ closeButton: false, offset: 12 })
         .setLngLat(f.geometry.coordinates as [number, number])
-        .setText(f.properties.name + (f.properties.approx ? ' (approximate)' : ''))
+        .setDOMContent(box)
         .addTo(map);
       map.easeTo({ center: f.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 10) });
-    });
-    for (const layer of ['clusters', 'space']) {
+    };
+    document.addEventListener('spaces:focus', (e) => showSelected((e as CustomEvent<string>).detail));
+    for (const layer of ['clusters', 'space', 'selected']) {
       map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
       map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
     }
@@ -127,5 +167,7 @@
 </script>
 
 <style is:global>
-  .maplibregl-popup-content { color: #1f2328; font-family: var(--font); font-weight: 600; }
+  .maplibregl-popup-content { color: #1f2328; font-family: var(--font); }
+  .maplibregl-popup-content .popup-sub { color: #59636e; font-size: .85rem; }
+  .map:fullscreen { height: 100vh; border-radius: 0; }
 </style>

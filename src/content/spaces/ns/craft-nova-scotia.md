@@ -4,6 +4,10 @@ kinds: ["artist-studios"]
 status: "unverified"
 province: "NS"
 website: "https://craftnovascotia.ca/"
+socials:
+  instagram: "https://www.instagram.com/craftnovascotia/"
+  facebook: "https://www.facebook.com/craftnovascotia"
+  youtube: "https://www.youtube.com/user/nsdcc"
 access: ["membership", "classes"]
 added: 2026-01-22
 ---

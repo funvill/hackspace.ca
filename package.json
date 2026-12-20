@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check-links": "node scripts/check-links.mjs",
-    "geocode": "node scripts/geocode.mjs"
+    "geocode": "node scripts/geocode.mjs",
+    "favicons": "node scripts/favicons.mjs"
   },
   "engines": {
     "node": ">=22.23.4"

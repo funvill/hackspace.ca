@@ -1,8 +1,10 @@
 ---
 import { render } from 'astro:content';
 import { ACCESS, COST, EQUIPMENT, KINDS, PROVINCES, STATUSES } from '../lib/taxonomy';
-import { editUrl, formatDate, reportUrl, spaceSlug, type Space } from '../lib/spaces';
+import { editUrl, faviconUrl, formatDate, googleMapsUrl, reportUrl, spaceHue, spaceSlug, type Space } from '../lib/spaces';
+import { aliasKeys, spaceTags } from '../lib/tags';
 import Socials from './Socials.astro';
+import Tag from './Tag.astro';
 
 interface Props { space: Space }
 const { space } = Astro.props;
@@ -10,38 +12,49 @@ const d = space.data;
 const slug = spaceSlug(space);
 const { Content } = await render(space);
 const place = [d.city, PROVINCES[d.province]].filter(Boolean).join(', ');
-const mapLink = d.address
-  ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(d.address)}`
-  : undefined;
+const tags = spaceTags(space);
+// Shown on the closed card: kinds and the place. The rest show when it opens.
+const shortTags = tags.filter((t) => t.ns === 'kind' || (t.ns === 'location' && t.label !== d.region));
+const moreTags = tags.filter((t) => !shortTags.includes(t));
+const favicon = faviconUrl(space);
 const searchText = [d.name, d.city, d.region, PROVINCES[d.province], space.body, ...d.kinds.map((k) => KINDS[k]),
-  ...d.equipment.map((e) => EQUIPMENT[e])].filter(Boolean).join(' ').toLowerCase();
+  ...d.equipment.map((e) => EQUIPMENT[e]), ...d.tags].filter(Boolean).join(' ').toLowerCase();
+const maps = googleMapsUrl(space);
 ---
 <li
   class="card"
   id={slug}
+  style={`--hue: ${spaceHue(space)}`}
   data-slug={slug}
   data-name={d.name.toLowerCase()}
-  data-province={d.province}
-  data-kinds={d.kinds.join(' ')}
+  data-location={`${PROVINCES[d.province]}|${d.city ?? ''}`.toLowerCase()}
+  data-kind={KINDS[d.kinds[0]].toLowerCase()}
   data-status={d.status}
   data-verified={d.last_verified?.toISOString() ?? ''}
   data-added={d.added.toISOString()}
+  data-tags={[...tags.map((t) => t.key), ...aliasKeys(space)].join(' ')}
   data-search={searchText}
 >
   <button class="card-toggle" type="button" aria-expanded="false" aria-controls={`${slug}-details`}>
-    <span class="card-title">{d.name}</span>
-    <span class="card-place">
-      {place}
-      {(d.status === 'paused' || d.status === 'closed') && <span class={`status status-${d.status}`}>{STATUSES[d.status]}</span>}
+    {favicon
+      ? <img class="card-icon" src={favicon} alt="" width="32" height="32" loading="lazy" />
+      : <span class="card-icon card-letter" aria-hidden="true">{d.name.replace(/^the\s+/i, '')[0]}</span>}
+    <span class="card-heading">
+      <span class="card-title">{d.name}</span>
+      <span class="card-place">
+        {place}
+        {(d.status === 'paused' || d.status === 'closed') && <span class={`status status-${d.status}`}>{STATUSES[d.status]}</span>}
+      </span>
     </span>
   </button>
-  <p class="tags">{d.kinds.map((k) => <span class="tag" data-kind={k}>{KINDS[k]}</span>)}</p>
+  <p class="tags">{shortTags.map((t) => <Tag tag={t} />)}</p>
   <div class="card-description"><Content /></div>
 
   <div class="card-details" id={`${slug}-details`} hidden>
     {d.status_note && <p class="status-note">{d.status_note}</p>}
+    {moreTags.length > 0 && <p class="tags">{moreTags.map((t) => <Tag tag={t} />)}</p>}
     <dl class="facts">
-      {d.address && (<><dt>Address</dt><dd>{d.address}{mapLink && <> · <a href={mapLink}>Map</a></>}</dd></>)}
+      {d.address && (<><dt>Address</dt><dd><a href={maps} rel="noopener">{d.address}</a></dd></>)}
       {d.open_night && (<><dt>Visit</dt><dd>{d.open_night}</dd></>)}
       {d.access.length > 0 && (<><dt>Access</dt><dd>{d.access.map((a) => ACCESS[a]).join(', ')}</dd></>)}
       {d.cost && (<><dt>Cost</dt><dd>{COST[d.cost]}</dd></>)}
@@ -59,7 +72,7 @@ const searchText = [d.name, d.city, d.region, PROVINCES[d.province], space.body,
   </div>
 
   <div class="card-footer">
-    <Socials website={d.website} socials={d.socials} />
+    <Socials website={d.website} socials={d.socials} maps={maps} mapsTitle={d.address ? `Open ${d.address} in Google Maps` : `Find ${d.name} in Google Maps`} />
     <span class="more" aria-hidden="true"></span>
   </div>
 </li>

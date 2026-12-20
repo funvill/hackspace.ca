@@ -11,9 +11,9 @@ geo: { lat: 49.2827, lng: -123.1207 }
 geo_precision: "city"
 website: "https://www.wepress.ca/"
 socials:
-  x: "https://x.com/WePress_YVR"
   instagram: "https://www.instagram.com/wepressvancouver"
   facebook: "https://www.facebook.com/WePressVancouver"
+  x: "https://x.com/WePress_YVR"
 equipment: ["3d-printer", "sewing"]
 last_verified: 2026-12-20
 verified_by: "moderator"

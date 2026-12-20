@@ -11,8 +11,9 @@ geo: { lat: 49.2827, lng: -123.1207 }
 geo_precision: "city"
 website: "https://vancommunitylab.com/"
 socials:
-  x: "https://x.com/VancouverCoLab"
+  instagram: "https://www.instagram.com/vancouvercommunitylab"
   facebook: "https://www.facebook.com/VancouverCoLab"
+  x: "https://x.com/VancouverCoLab"
 equipment: ["wood-shop", "metal-shop"]
 added: 2022-10-22
 ---

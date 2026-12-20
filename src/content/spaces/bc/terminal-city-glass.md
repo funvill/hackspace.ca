@@ -10,9 +10,9 @@ geo: { lat: 49.2827, lng: -123.1207 }
 geo_precision: "city"
 website: "https://terminalcityglass.com/"
 socials:
-  x: "https://x.com/tcgcoop"
   instagram: "https://www.instagram.com/terminalcityglass"
   facebook: "https://www.facebook.com/terminalcityglass"
+  x: "https://x.com/tcgcoop"
 access: ["membership", "classes"]
 cost: "paid"
 equipment: ["glass"]

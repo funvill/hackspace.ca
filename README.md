@@ -30,7 +30,7 @@ address: "780 E Cordova St, Vancouver, BC V6A 1M3"
 geo: { lat: 49.28, lng: -123.08 }          # optional, `npm run geocode` fills it in
 geo_precision: "address"                   # address | city
 website: "https://www.makerlabs.com/"
-socials:                                   # instagram, facebook, x, mastodon, bluesky, discord, youtube, github, meetup
+socials:                                   # instagram, facebook, x, mastodon, bluesky, threads, tiktok, youtube, twitch, discord, github, meetup, linkedin, patreon
   instagram: "https://instagram.com/makerlabs"
 access: ["public-drop-in", "membership"]   # see src/lib/taxonomy.ts
 cost: "paid"                               # free | paid | sliding-scale
@@ -43,11 +43,16 @@ verified_by: "moderator"                   # moderator | organizer
 claimed: false
 added: 2022-10-22
 sources: ["https://example.com/article"]
+tags: ["woodworking", "youth"]             # optional free tags, shown as tag:Woodworking
 ---
 Two or three sentences, in our own words, about what people can make there and who can use it.
 ```
 
 The allowed values for `kinds`, `access`, `equipment` and `province` live in `src/lib/taxonomy.ts`; the schema is in `src/content.config.ts`.
+
+### Tags
+
+Tags come from the front matter, so they never need typing twice: `location:` (province, region and city), `kind:`, `equipment:`, `access:`, `cost:`, `language:`, `status:`, plus `tag:` for the free `tags` list. In the filter box, tags of the same namespace widen the list (`location:Alberta location:BritishColumbia`), different namespaces narrow it, and a leading minus leaves a tag out (`-kind:ToolLibrary`). Plain words search the name and description. The filter is kept in the URL (`/?q=location:BritishColumbia`), so a filtered list can be shared.
 
 Closed spaces keep their file with `status: "closed"`, so the history stays.
 
@@ -62,10 +67,11 @@ npm run build        # builds to dist/
 npm run preview      # serves dist/
 npm run geocode      # adds coordinates to listings that have an address
 npm run check-links  # checks every link in the listings (--report=report.md for a table)
+npm run favicons     # downloads each space's favicon into public/favicons/ (--all to refresh)
 ```
 
 ## Automation
 
-- `deploy.yml`: builds and deploys to GitHub Pages on every push to `main`.
+- `deploy.yml`: fetches any missing favicons, then builds and deploys to GitHub Pages on every push to `main`.
 - `check.yml`: builds every pull request, which validates every listing.
 - `link-check.yml`: on the 1st of each month, opens an issue listing broken links. Nothing is removed automatically.

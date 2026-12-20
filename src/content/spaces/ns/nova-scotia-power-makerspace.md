@@ -2,6 +2,7 @@
 name: "Nova Scotia Power Makerspace"
 kinds: ["makerspace"]
 status: "unverified"
+status_note: "In December 2026 nspmakerspace.com redirected to a domain-for-sale page. The space may have closed."
 province: "NS"
 city: "Sydney"
 region: "Cape Breton"

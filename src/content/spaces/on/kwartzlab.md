@@ -8,6 +8,9 @@ address: "145 Bedford Rd, 2nd Floor, Kitchener, ON"
 geo: { lat: 43.4516, lng: -80.4925 }
 geo_precision: "city"
 website: "https://www.kwartzlab.ca/"
+socials:
+  instagram: "https://www.instagram.com/kwartzlab/"
+  facebook: "https://www.facebook.com/kwartzlab"
 access: ["membership"]
 added: 2022-10-22
 ---

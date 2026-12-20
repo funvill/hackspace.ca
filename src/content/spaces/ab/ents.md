@@ -8,6 +8,10 @@ address: "#201, 10575 114 St NW, Edmonton, AB"
 geo: { lat: 53.5461, lng: -113.4938 }
 geo_precision: "city"
 website: "https://ents.ca/"
+socials:
+  instagram: "https://www.instagram.com/yeg.makerspace"
+  facebook: "https://www.facebook.com/YEG.MakerSpace"
+  x: "https://twitter.com/ENTS"
 access: ["membership"]
 added: 2022-10-22
 ---

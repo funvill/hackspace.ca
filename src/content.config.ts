@@ -34,6 +34,8 @@ const spaces = defineCollection({
     claimed: z.boolean().default(false),
     added: z.coerce.date(),
     sources: z.array(z.url()).default([]),
+    // Free tags beyond the ones worked out from the fields above, e.g. ["woodworking", "youth"]
+    tags: z.array(z.string().min(2)).default([]),
   }),
 });
 

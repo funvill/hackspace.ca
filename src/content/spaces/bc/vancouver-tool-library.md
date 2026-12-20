@@ -9,8 +9,9 @@ geo: { lat: 49.2827, lng: -123.1207 }
 geo_precision: "city"
 website: "https://vancouvertoollibrary.com/"
 socials:
-  x: "https://x.com/vantoollibrary"
+  instagram: "https://www.instagram.com/vantoollibrary"
   facebook: "https://www.facebook.com/vancouvertoollibrary"
+  x: "https://x.com/vantoollibrary"
 access: ["membership"]
 equipment: ["tool-lending"]
 founded: 2011

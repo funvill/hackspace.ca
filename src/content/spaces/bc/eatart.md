@@ -10,8 +10,10 @@ geo: { lat: 49.2827, lng: -123.1207 }
 geo_precision: "city"
 website: "https://eatart.org/"
 socials:
-  x: "https://x.com/eatart_lab"
+  instagram: "https://www.instagram.com/eatart_lab/"
   facebook: "https://www.facebook.com/eatART.Foundation"
+  x: "https://x.com/eatart_lab"
+  linkedin: "https://www.linkedin.com/company/eatart-foundation"
 last_verified: 2026-12-20
 verified_by: "moderator"
 added: 2022-10-22

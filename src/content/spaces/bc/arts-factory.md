@@ -11,8 +11,9 @@ geo: { lat: 49.2827, lng: -123.1207 }
 geo_precision: "city"
 website: "https://www.artsfactorysociety.ca/"
 socials:
-  x: "https://x.com/ArtsFactoryVan"
+  instagram: "https://www.instagram.com/artsfactoryvan/"
   facebook: "https://www.facebook.com/artsfactoryvancouver"
+  x: "https://x.com/ArtsFactoryVan"
 access: ["membership"]
 founded: 2014
 added: 2022-10-22

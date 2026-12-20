@@ -10,9 +10,10 @@ geo: { lat: 49.2827, lng: -123.1207 }
 geo_precision: "city"
 website: "https://thebeaumontstudios.com/"
 socials:
-  x: "https://x.com/thebeaumontyvr"
   instagram: "https://www.instagram.com/thebeaumontstudios"
   facebook: "https://www.facebook.com/BeaumontStudiosVan"
+  x: "https://x.com/thebeaumontyvr"
+  youtube: "https://www.youtube.com/channel/UCLNfoQghp1DPYPmff6L2NMw"
 access: ["membership"]
 last_verified: 2026-12-20
 verified_by: "moderator"

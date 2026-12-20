@@ -8,6 +8,10 @@ address: "12001 44 St SE, Calgary, AB"
 geo: { lat: 51.0447, lng: -114.0719 }
 geo_precision: "city"
 website: "https://protospace.ca/"
+socials:
+  facebook: "https://www.facebook.com/CalgaryProtospace/"
+  youtube: "https://www.youtube.com/user/calgaryprotospace/playlists"
+  github: "https://github.com/Protospace"
 access: ["membership"]
 added: 2022-10-22
 ---
