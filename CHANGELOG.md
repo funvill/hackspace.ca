@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 (2026-12-20)
+
+- **Space pages are linked from the map.** Every card has a "Page" link, and open cards link to the space's own page.
+- **Richer space pages:** a map with the space highlighted and the spaces around it (click a pin to open its page), the space's logo, tags that open the filtered map, directions and OpenStreetMap links, "Before you go" tips, the nearest spaces with distances, and other spaces of the same kind in the province.
+- **Website and social links as rows** under the address in open cards and on space pages, like "Instagram: instagram.com/makerlabs".
+- **Light/dark toggle** in the header. Light is the default; your choice is remembered and the maps switch tiles to match.
+- Open cards close with the ✕ in the corner; the bottom "Close" link is gone.
+- Phones: the header nav fits on one row.
+- More schema.org data on space pages: a WebPage with listed and verified dates, and logo, map link, public access, cost and equipment on each Place.
+
 ## 2.1.0 (2026-12-20)
 
 ### More spaces
