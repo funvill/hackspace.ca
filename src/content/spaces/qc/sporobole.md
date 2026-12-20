@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Sherbrooke"
 address: "74 rue Albert, Sherbrooke, QC J1H 1M9"
+geo: { lat: 45.4026, lng: -71.8903 }
+geo_precision: "address"
 website: "https://www.sporobole.org"
 socials:
   facebook: "https://www.facebook.com/pages/Sporobole/351331334946515"

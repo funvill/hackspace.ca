@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Québec"
 address: "541 rue Saint-Vallier Est, Québec, QC G1K 3P9"
+geo: { lat: 46.81204, lng: -71.22325 }
+geo_precision: "address"
 website: "https://vuphoto.org/fr/"
 socials:
   facebook: "https://www.facebook.com/CentreVU/"

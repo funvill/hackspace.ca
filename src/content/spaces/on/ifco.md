@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Ottawa"
 address: "2 Daly Ave, Suite 140, Ottawa, ON"
+geo: { lat: 45.42088, lng: -75.69011 }
+geo_precision: "city"
 website: "https://www.ifco.ca/"
 socials:
   facebook: "https://www.facebook.com/ifco.film"

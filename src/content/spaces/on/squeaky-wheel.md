@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "London"
 address: "740 Dundas St, Unit 4, London, ON N5W 3T4"
+geo: { lat: 42.98367, lng: -81.24961 }
+geo_precision: "city"
 website: "https://www.londoncyclelink.ca/squeakywheel"
 socials:
   instagram: "https://www.instagram.com/ldncyclelink/"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Trois-Rivières"
 address: "73 rue Saint-Antoine, Trois-Rivières, QC G9A 2J2"
+geo: { lat: 46.34089, lng: -72.54071 }
+geo_precision: "address"
 website: "http://www.pressepapier.net"
 socials:
   facebook: "https://www.facebook.com/pages/Atelier-Presse-Papier/187459821354566"

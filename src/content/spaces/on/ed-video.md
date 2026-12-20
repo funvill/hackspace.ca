@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Guelph"
 address: "46 Essex St, Guelph, ON N1H 3K8"
+geo: { lat: 43.54066, lng: -80.24911 }
+geo_precision: "address"
 website: "http://www.edvideo.org"
 socials:
   facebook: "https://www.facebook.com/pages/Ed-Video-Media-Arts-Centre/228746867184867"

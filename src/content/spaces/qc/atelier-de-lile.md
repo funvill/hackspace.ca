@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Val-David"
 address: "1289 rue Jean-Baptiste-Dufresne, Val-David, QC J0T 2N0"
+geo: { lat: 46.02885, lng: -74.20413 }
+geo_precision: "address"
 website: "https://atelier.qc.ca"
 socials:
   facebook: "https://www.facebook.com/AtelierdelileAdmin"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Newmarket"
 address: "621 Timothy St, Newmarket, ON L3Y 1R3"
+geo: { lat: 44.05405, lng: -79.45106 }
+geo_precision: "address"
 website: "https://www.newmakeit.com/"
 socials:
   instagram: "https://www.instagram.com/newmakeit/"

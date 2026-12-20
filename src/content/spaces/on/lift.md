@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "1137 Dupont St, Toronto, ON M6H 2A3"
+geo: { lat: 43.66837, lng: -79.43785 }
+geo_precision: "address"
 website: "https://www.lift.ca"
 socials:
   facebook: "https://www.facebook.com/LIFT.ca"

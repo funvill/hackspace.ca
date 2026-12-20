@@ -4,6 +4,8 @@ kinds: ["arts-centre"]
 status: "unverified"
 province: "MB"
 city: "Winnipeg"
+geo: { lat: 49.89554, lng: -97.13846 }
+geo_precision: "city"
 website: "https://artcityinc.com/"
 socials:
   instagram: "https://www.instagram.com/artcityinc/"

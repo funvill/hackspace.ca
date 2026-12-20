@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "2025 rue Parthenais, local 301, Montréal, QC H2K 3T2"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://www.mainfilm.qc.ca"
 socials:
   facebook: "https://www.facebook.com/mainfilm"

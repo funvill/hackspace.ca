@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Ottawa"
 address: "250 City Centre Ave, Ottawa, ON"
+geo: { lat: 45.40909, lng: -75.71901 }
+geo_precision: "address"
 website: "http://makerspacenorth.com"
 access: ["membership"]
 equipment: []

@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "6400 av. de Monkland, Montréal, QC H4B 1H3"
+geo: { lat: 45.46638, lng: -73.63096 }
+geo_precision: "address"
 website: "https://montreal.ca/lieux/bibliotheque-benny"
 access: ["public-drop-in", "classes"]
 equipment: []

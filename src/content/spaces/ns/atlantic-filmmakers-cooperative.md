@@ -5,6 +5,8 @@ status: "unverified"
 province: "NS"
 city: "Halifax"
 address: "1800 Argyle St, Suite 303, Halifax, NS B3J 3N8"
+geo: { lat: 44.64862, lng: -63.58595 }
+geo_precision: "city"
 website: "https://www.afcoop.ca"
 socials:
   facebook: "https://www.facebook.com/atlanticfilmmakers"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "NB"
 city: "Saint Andrews"
 address: "139 Water St, Saint Andrews, NB"
+geo: { lat: 45.07456, lng: -67.05535 }
+geo_precision: "address"
 website: "https://sunburyshores.org/"
 socials:
   facebook: "https://www.facebook.com/sunburyshores"

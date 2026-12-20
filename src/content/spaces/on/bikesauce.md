@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "341 Broadview Ave, Toronto, ON"
+geo: { lat: 43.66481, lng: -79.3522 }
+geo_precision: "address"
 website: "https://bikesauce.org/"
 socials:
   facebook: "https://www.facebook.com/bikeSauce/"

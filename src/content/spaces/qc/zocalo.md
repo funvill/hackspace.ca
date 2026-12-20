@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Longueuil"
 address: "80 rue Saint-Jean, Longueuil, QC J4H 2W9"
+geo: { lat: 45.53715, lng: -73.51221 }
+geo_precision: "address"
 website: "https://zocaloweb.org/"
 socials:
   facebook: "https://www.facebook.com/zocalocentredartistes"

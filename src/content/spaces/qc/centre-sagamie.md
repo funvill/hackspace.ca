@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Alma"
 address: "50 rue Saint-Joseph, Alma, QC G8B 5W1"
+geo: { lat: 48.55114, lng: -71.6516 }
+geo_precision: "address"
 website: "https://sagamie.com"
 socials:
   facebook: "https://www.facebook.com/centre.sagamie/"

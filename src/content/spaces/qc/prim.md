@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "2180 rue Fullum, Montréal, QC H2K 3N9"
+geo: { lat: 45.53142, lng: -73.55761 }
+geo_precision: "address"
 website: "https://www.primcentre.org"
 socials:
   instagram: "https://www.instagram.com/primcentre/"

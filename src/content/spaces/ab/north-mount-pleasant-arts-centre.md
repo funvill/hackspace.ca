@@ -5,6 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Calgary"
 address: "523 27 Ave NW, Calgary, AB"
+geo: { lat: 51.0767, lng: -114.07272 }
+geo_precision: "address"
 website: "https://www.calgary.ca/rec-locations/arts-centres/north-mount-pleasant-studio-access.html"
 access: ["classes", "membership"]
 equipment: ["ceramics"]

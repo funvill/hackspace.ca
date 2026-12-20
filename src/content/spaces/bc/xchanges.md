@@ -5,6 +5,8 @@ status: "unverified"
 province: "BC"
 city: "Victoria"
 address: "2333 Government St, Suite 6E, Victoria, BC V8T 4P4"
+geo: { lat: 48.42832, lng: -123.36495 }
+geo_precision: "city"
 website: "https://xchangesgallery.org"
 socials:
   facebook: "https://www.facebook.com/Xchanges.Gallery"

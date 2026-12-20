@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Québec"
 address: "541 rue de Saint-Vallier Est, espace 5-61, Québec, QC G1K 3P9"
+geo: { lat: 46.81374, lng: -71.20841 }
+geo_precision: "city"
 website: "https://avatarquebec.org/"
 socials:
   facebook: "https://www.facebook.com/avatar.centre/"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Calgary"
 address: "320A 65 Ave SE, Calgary, AB"
+geo: { lat: 50.9945, lng: -114.05906 }
+geo_precision: "address"
 website: "https://yycbikehub.ca/"
 access: ["membership"]
 equipment: []

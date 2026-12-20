@@ -5,6 +5,8 @@ status: "unverified"
 province: "NB"
 city: "Fredericton"
 address: "732 Charlotte St, Fredericton, NB"
+geo: { lat: 45.95576, lng: -66.63933 }
+geo_precision: "address"
 website: "https://www.charlottestreetarts.ca"
 socials:
   instagram: "http://instagram.com/charlottestreetarts"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Calgary"
 address: "2011 10 Ave SW, Calgary, AB"
+geo: { lat: 51.04446, lng: -114.10771 }
+geo_precision: "address"
 website: "https://quickdrawanimation.ca/"
 socials:
   instagram: "https://www.instagram.com/quickdrawyyc/"

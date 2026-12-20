@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Alma"
 address: "605 boul. Auger O, Alma, QC G8B 2B7"
+geo: { lat: 48.54889, lng: -71.65146 }
+geo_precision: "city"
 website: "https://colabnumerique.com/laboratoires/fab-lab/"
 socials:
   facebook: "https://www.facebook.com/Colabnumerique"

@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "268 Keefer St, #080, Vancouver, BC"
+geo: { lat: 49.27934, lng: -123.09161 }
+geo_precision: "address"
 website: "https://www.monikerpress.ca/"
 socials:
   instagram: "https://www.instagram.com/monikerpress"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Calgary"
 address: "3363 Spruce Dr SW, Calgary, AB"
+geo: { lat: 51.04635, lng: -114.13556 }
+geo_precision: "address"
 website: "https://www.calgary.ca/rec-locations/arts-centres/wildflower-studio-access.html"
 access: ["classes", "membership"]
 equipment: ["ceramics"]

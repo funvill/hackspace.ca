@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "North Bay"
 address: "104 Main St E, North Bay, ON P1B 1A8"
+geo: { lat: 46.31032, lng: -79.46377 }
+geo_precision: "address"
 website: "https://www.n2m2l.ca/"
 socials:
   facebook: "https://www.facebook.com/N2M2L"

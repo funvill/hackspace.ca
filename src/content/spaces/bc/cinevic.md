@@ -4,6 +4,8 @@ kinds: ["media-lab"]
 status: "unverified"
 province: "BC"
 city: "Victoria"
+geo: { lat: 48.42832, lng: -123.36495 }
+geo_precision: "city"
 website: "https://cinevic.ca"
 access: ["membership", "classes"]
 equipment: ["media-studio"]

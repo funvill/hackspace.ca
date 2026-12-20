@@ -5,6 +5,8 @@ status: "unverified"
 province: "NB"
 city: "Fredericton"
 address: "732 Charlotte St, Fredericton, NB E3B 1M5"
+geo: { lat: 45.95576, lng: -66.63933 }
+geo_precision: "address"
 website: "https://nbfilmcoop.com"
 access: ["membership", "classes"]
 equipment: ["media-studio"]

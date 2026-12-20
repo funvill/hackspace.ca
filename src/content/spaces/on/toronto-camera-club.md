@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "587 Mount Pleasant Rd, Toronto, ON M4S 2M5"
+geo: { lat: 43.70376, lng: -79.38798 }
+geo_precision: "address"
 website: "https://torontocameraclub.com/"
 socials:
   facebook: "https://www.facebook.com/TorontoCameraClub/"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "SK"
 city: "Regina"
 address: "1320 Lorne St, Regina, SK S4R 2K1"
+geo: { lat: 50.45165, lng: -104.61372 }
+geo_precision: "address"
 website: "https://filmpool.ca/"
 socials:
   facebook: "https://www.facebook.com/saskfilmpool/"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "NS"
 city: "Halifax"
 address: "1 Alumni Crescent, Halifax, NS"
+geo: { lat: 44.63623, lng: -63.5909 }
+geo_precision: "address"
 website: "https://www.dalbikecentre.ca/"
 socials:
   instagram: "https://www.instagram.com/bikeatdal"

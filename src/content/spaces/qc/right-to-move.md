@@ -4,6 +4,8 @@ kinds: ["bike-coop"]
 status: "unverified"
 province: "QC"
 city: "Montréal"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://www.rtm-lvl.org/"
 socials:
   instagram: "https://www.instagram.com/rtmlvl/"

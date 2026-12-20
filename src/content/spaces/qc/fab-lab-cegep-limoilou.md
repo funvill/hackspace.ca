@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Québec"
 address: "299 3e Avenue, Québec, QC G1L 2V7"
+geo: { lat: 46.82171, lng: -71.22601 }
+geo_precision: "address"
 website: "https://www.fablabcegeplimoilou.ca/"
 access: ["public-drop-in", "students-only"]
 equipment: ["laser-cutter", "cnc-router", "3d-printer", "metal-shop"]

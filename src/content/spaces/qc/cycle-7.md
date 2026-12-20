@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "1900 rue Le Ber, Montréal, QC H3K 0A5"
+geo: { lat: 45.48104, lng: -73.55252 }
+geo_precision: "address"
 website: "https://www.cycle7.ca/"
 socials:
   facebook: "https://www.facebook.com/coopCycle7/"

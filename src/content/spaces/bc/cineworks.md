@@ -5,6 +5,8 @@ status: "unverified"
 province: "BC"
 city: "Vancouver"
 address: "1131 Howe St, Suite 300, Vancouver, BC V6Z 2L7"
+geo: { lat: 49.26087, lng: -123.11395 }
+geo_precision: "city"
 website: "https://cineworks.ca/"
 socials:
   instagram: "https://www.instagram.com/cineworksvan/"

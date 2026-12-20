@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Ottawa"
 address: "957C Gladstone Ave, Ottawa, ON"
+geo: { lat: 45.41503, lng: -75.6866 }
+geo_precision: "address"
 website: "https://ottawaglassblowing.ca"
 socials:
   facebook: "https://www.facebook.com/ottawaglasscoop"

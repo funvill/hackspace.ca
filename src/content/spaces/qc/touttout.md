@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Saguenay"
 address: "114 rue Bossé Ouest, Chicoutimi, QC G7J 1L4"
+geo: { lat: 48.40596, lng: -71.06918 }
+geo_precision: "city"
 website: "https://touttout.org"
 socials:
   facebook: "https://www.facebook.com/ateliersTouTTouT"

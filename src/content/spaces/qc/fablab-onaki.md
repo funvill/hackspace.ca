@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Gatineau"
 address: "85B Promenade du Portage, Gatineau, QC J8X 2K2"
+geo: { lat: 45.42564, lng: -75.71664 }
+geo_precision: "address"
 website: "http://www.cipp-fpic.com/en/fablab-onaki/"
 socials:
   facebook: "https://www.facebook.com/centredinnovationdespremierspeuples"

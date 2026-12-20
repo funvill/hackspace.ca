@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "4001 rue Berri, espace 200, Montréal, QC H2L 4H2"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://www.oboro.net"
 socials:
   instagram: "https://www.instagram.com/oboro4001/"

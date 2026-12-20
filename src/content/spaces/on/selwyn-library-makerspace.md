@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Lakefield"
 address: "1 Bridge St, Lakefield, ON"
+geo: { lat: 44.42259, lng: -78.27241 }
+geo_precision: "address"
 website: "https://www.mypubliclibrary.ca/makerspace"
 access: ["public-drop-in"]
 equipment: []

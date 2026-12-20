@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Westmount"
 address: "350 av. Victoria, Westmount, QC H3Z 2N4"
+geo: { lat: 45.47819, lng: -73.60211 }
+geo_precision: "address"
 website: "https://visualartscentre.ca/"
 socials:
   facebook: "https://www.facebook.com/CentreDesArtsVisuelVisualArtsCentre/"

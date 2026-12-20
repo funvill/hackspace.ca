@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "76 Geary Ave, Toronto, ON M6H 2B5"
+geo: { lat: 43.67101, lng: -79.43297 }
+geo_precision: "address"
 website: "https://www.charlesstreetvideo.com"
 socials:
   facebook: "https://www.facebook.com/charlesstreetvideo"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Kitchener"
 address: "256 King St E, Unit B, Kitchener, ON"
+geo: { lat: 43.45129, lng: -80.49278 }
+geo_precision: "city"
 website: "https://www.theworkingcentre.org/recycle-cycles"
 access: ["public-drop-in"]
 equipment: []

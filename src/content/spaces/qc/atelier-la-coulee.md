@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "1900 rue Le Ber, local 205, Montréal, QC H3K 2A4"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://atelierlacoulee.org/"
 socials:
   instagram: "https://www.instagram.com/atelier_la_coulee"

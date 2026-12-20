@@ -5,6 +5,8 @@ status: "unverified"
 province: "BC"
 city: "Kelowna"
 address: "421 Cawston Ave, Kelowna, BC V1Y 6Z1"
+geo: { lat: 49.89126, lng: -119.49495 }
+geo_precision: "address"
 website: "https://rotarycentreforthearts.com/"
 socials:
   facebook: "https://www.facebook.com/rotarycentreforthearts"

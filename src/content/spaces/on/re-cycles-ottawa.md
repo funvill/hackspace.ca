@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Ottawa"
 address: "445 Catherine St, Ottawa, ON"
+geo: { lat: 45.40632, lng: -75.70054 }
+geo_precision: "address"
 website: "http://www.re-cycles.ca"
 socials:
   instagram: "http://instagram.com/recyclesottawa"

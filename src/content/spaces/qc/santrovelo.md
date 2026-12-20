@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "111 rue Roy E, Montréal, QC"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://santropolroulant.org/en/what-is-the-roulant/collectives/santrovelo/"
 access: ["public-drop-in"]
 equipment: []

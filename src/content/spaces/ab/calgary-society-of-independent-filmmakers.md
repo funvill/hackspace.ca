@@ -5,6 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Calgary"
 address: "1725 10 Ave SW, Suite 100, Calgary, AB"
+geo: { lat: 51.04561, lng: -114.05754 }
+geo_precision: "city"
 website: "https://csif.org/"
 socials:
   facebook: "https://www.facebook.com/CalgarySocietyOfIndependentFilmmakers"

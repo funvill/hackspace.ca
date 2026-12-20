@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Guelph"
 address: "55 Wyndham St N, Unit T14, Guelph, ON N1H 7T8"
+geo: { lat: 43.54605, lng: -80.24933 }
+geo_precision: "city"
 website: "https://guelphtoollibrary.org/freehub/"
 socials:
   instagram: "https://www.instagram.com/freehubgtl/"

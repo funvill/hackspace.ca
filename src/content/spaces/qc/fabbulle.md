@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Rivière-du-Loup"
 address: "80 rue Frontenac, Rivière-du-Loup, QC"
+geo: { lat: 47.82742, lng: -69.53753 }
+geo_precision: "address"
 website: "http://fabbulle.tech"
 access: ["membership", "classes"]
 equipment: ["3d-printer", "laser-cutter"]

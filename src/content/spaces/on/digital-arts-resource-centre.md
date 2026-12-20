@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Ottawa"
 address: "67 Nicholas St, Ottawa, ON K1N 7B9"
+geo: { lat: 45.42509, lng: -75.6891 }
+geo_precision: "address"
 website: "https://digitalartsresourcecentre.ca/"
 socials:
   x: "https://x.com/darcmediaarts"

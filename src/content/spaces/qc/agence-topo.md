@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "5445 av. de Gaspé, espace 608, Montréal, QC H2T 3B2"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://topo.art"
 socials:
   facebook: "https://www.facebook.com/topomtl"

@@ -4,6 +4,8 @@ kinds: ["community-shop"]
 status: "unverified"
 province: "ON"
 city: "Niagara Falls"
+geo: { lat: 43.10656, lng: -79.0639 }
+geo_precision: "city"
 website: "https://nfexchange.ca/studios/the-workshop"
 access: ["membership", "classes"]
 equipment: ["wood-shop"]

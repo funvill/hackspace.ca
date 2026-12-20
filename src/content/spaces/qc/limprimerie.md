@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "3910 rue Sainte-Catherine Est, Montréal, QC"
+geo: { lat: 45.54638, lng: -73.53648 }
+geo_precision: "address"
 website: "https://limprimerie.art"
 socials:
   facebook: "https://www.facebook.com/imprimerie.art"

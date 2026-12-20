@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Trois-Rivières"
 address: "1095 rue Père-Frédéric, Trois-Rivières, QC G9A 3S5"
+geo: { lat: 46.34323, lng: -72.54285 }
+geo_precision: "city"
 website: "https://ateliersilex.org"
 socials:
   facebook: "https://www.facebook.com/lateliersilex/"

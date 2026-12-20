@@ -5,6 +5,8 @@ status: "unverified"
 province: "BC"
 city: "Victoria"
 address: "1524 Pandora Ave, Victoria, BC V8R 1A8"
+geo: { lat: 48.4267, lng: -123.33724 }
+geo_precision: "address"
 website: "https://flux-media-gallery.squarespace.com/"
 socials:
   facebook: "https://www.facebook.com/FLUXMEDIAGALLERY"

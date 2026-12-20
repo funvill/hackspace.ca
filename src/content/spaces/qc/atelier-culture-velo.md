@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "Parc Jarry, 200 rue Jarry O, Montréal, QC"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://atelierculturevelo.ca/"
 socials:
   facebook: "https://www.facebook.com/atelierculturevelo/"

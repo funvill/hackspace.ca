@@ -4,6 +4,8 @@ kinds: ["makerspace", "innovation-hub"]
 status: "unverified"
 province: "QC"
 city: "Montréal"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "http://d3center.ca/makerspace/"
 access: ["membership"]
 equipment: ["3d-printer", "electronics"]

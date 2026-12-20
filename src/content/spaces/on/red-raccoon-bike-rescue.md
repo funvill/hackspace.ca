@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Kitchener"
 address: "79 Joseph St, Kitchener, ON N2G 1J2"
+geo: { lat: 43.44898, lng: -80.49419 }
+geo_precision: "address"
 website: "https://www.redraccoon.org/"
 socials:
   instagram: "https://www.instagram.com/redraccoonbikerescue/"

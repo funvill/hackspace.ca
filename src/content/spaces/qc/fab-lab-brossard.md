@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Brossard"
 address: "7855 av. San-Francisco, Brossard, QC J4X 2A4"
+geo: { lat: 45.45515, lng: -73.46823 }
+geo_precision: "address"
 website: "https://biblio.brossard.ca/fablab"
 access: ["public-drop-in", "by-appointment", "classes"]
 equipment: ["3d-printer", "computers"]

@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Québec"
 address: "507 rue des Sables, Québec, QC G1J 2Y1"
+geo: { lat: 46.82138, lng: -71.22132 }
+geo_precision: "address"
 website: "https://www.velocentrix.org/"
 socials:
   facebook: "https://www.facebook.com/groups/163754798119"

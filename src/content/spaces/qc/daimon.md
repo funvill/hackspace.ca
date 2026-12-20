@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Gatineau"
 address: "78 rue Hanson, Gatineau, QC J8Y 3M5"
+geo: { lat: 45.42859, lng: -75.72799 }
+geo_precision: "address"
 website: "https://www.daimon.qc.ca"
 socials:
   x: "https://x.com/Centre_Daimon"

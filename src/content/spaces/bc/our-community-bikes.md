@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "2429 Main St, Vancouver, BC V5T 3E1"
+geo: { lat: 49.26322, lng: -123.1012 }
+geo_precision: "address"
 website: "https://www.ourcommunitybikes.org/"
 access: ["public-drop-in", "classes"]
 equipment: []

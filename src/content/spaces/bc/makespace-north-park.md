@@ -5,6 +5,8 @@ status: "unverified"
 province: "BC"
 city: "Victoria"
 address: "895 Princess Ave, Victoria, BC"
+geo: { lat: 48.43282, lng: -123.359 }
+geo_precision: "address"
 website: "https://makespacenorthpark.ca/"
 socials:
   instagram: "https://www.instagram.com/makespacenorthpark/"

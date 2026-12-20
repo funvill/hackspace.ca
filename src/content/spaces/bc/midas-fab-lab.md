@@ -5,6 +5,8 @@ status: "unverified"
 province: "BC"
 city: "Trail"
 address: "2950 Highway Dr, Trail, BC"
+geo: { lat: 49.09742, lng: -117.6802 }
+geo_precision: "address"
 website: "https://www.midaslab.ca"
 access: ["open-night", "classes"]
 equipment: ["3d-printer"]

@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Hamilton"
 address: "637 Parkdale Ave N, Hamilton, ON"
+geo: { lat: 43.25361, lng: -79.78522 }
+geo_precision: "address"
 website: "https://artaggregate.ca/"
 access: ["membership", "classes"]
 equipment: []

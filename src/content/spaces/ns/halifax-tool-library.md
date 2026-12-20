@@ -5,6 +5,8 @@ status: "unverified"
 province: "NS"
 city: "Halifax"
 address: "3115 Veith St, Halifax, NS B3K 3G9"
+geo: { lat: 44.66483, lng: -63.59559 }
+geo_precision: "address"
 website: "http://halifaxtoollibrary.ca"
 socials:
   facebook: "https://www.facebook.com/halifaxtoollibrary"

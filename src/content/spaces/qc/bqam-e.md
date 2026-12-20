@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "200 rue Sherbrooke O, local SH-R315, Montréal, QC"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://bqam-e.org"
 socials:
   facebook: "https://www.facebook.com/atelierbqam.e"

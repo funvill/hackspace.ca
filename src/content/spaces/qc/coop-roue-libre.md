@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Québec"
 address: "2320 rue de l'Université, Québec, QC G1V 0A6"
+geo: { lat: 46.77987, lng: -71.2711 }
+geo_precision: "address"
 website: "https://cooprouelibre.com/"
 socials:
   facebook: "https://www.facebook.com/CRLUL"

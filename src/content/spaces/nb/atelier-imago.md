@@ -5,6 +5,8 @@ status: "unverified"
 province: "NB"
 city: "Moncton"
 address: "140 rue Botsford, local 17, Moncton, NB"
+geo: { lat: 46.09857, lng: -64.80043 }
+geo_precision: "city"
 website: "http://www.atelierimago.com/"
 socials:
   facebook: "https://www.facebook.com/AtelierImagoInc"

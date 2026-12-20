@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Gatineau"
 address: "333 boul. de la Cité-des-Jeunes, Gatineau, QC J8Y 6M4"
+geo: { lat: 45.45872, lng: -75.76931 }
+geo_precision: "address"
 website: "https://fabriquemobile.com/"
 socials:
   facebook: "https://www.facebook.com/FabriqueMobile"

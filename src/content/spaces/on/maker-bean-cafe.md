@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "1052 Bloor St W, Toronto, ON"
+geo: { lat: 43.66058, lng: -79.43245 }
+geo_precision: "address"
 website: "https://themakerbean.com/"
 socials:
   facebook: "https://www.facebook.com/TheMakerBean"

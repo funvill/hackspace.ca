@@ -5,6 +5,8 @@ status: "unverified"
 province: "NL"
 city: "Corner Brook"
 address: "3 Mill Rd, Corner Brook, NL"
+geo: { lat: 48.95244, lng: -57.94852 }
+geo_precision: "address"
 website: "https://www.mun.ca/call/programs-and-courses/cri-programs"
 access: ["membership", "open-night"]
 equipment: ["3d-printer", "laser-cutter", "wood-shop", "metal-shop", "electronics", "sewing"]

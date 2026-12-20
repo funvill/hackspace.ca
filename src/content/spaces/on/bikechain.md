@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "230 College St, Toronto, ON"
+geo: { lat: 43.65868, lng: -79.39813 }
+geo_precision: "address"
 website: "https://bikechain.ca/"
 access: ["public-drop-in"]
 equipment: []

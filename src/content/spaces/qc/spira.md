@@ -4,6 +4,8 @@ kinds: ["media-lab"]
 status: "unverified"
 province: "QC"
 city: "Québec"
+geo: { lat: 46.81374, lng: -71.20841 }
+geo_precision: "city"
 website: "https://www.spira.quebec"
 socials:
   facebook: "https://www.facebook.com/spiraquebec"

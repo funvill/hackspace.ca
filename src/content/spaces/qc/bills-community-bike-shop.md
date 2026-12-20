@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "2365 rue Grand Trunk, Montréal, QC H3K 1M8"
+geo: { lat: 45.47889, lng: -73.56535 }
+geo_precision: "address"
 website: "https://saintcolumbahouse.org/program/bills-community-bike-shop/"
 access: ["public-drop-in"]
 equipment: []
