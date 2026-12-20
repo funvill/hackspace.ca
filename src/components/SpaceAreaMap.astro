@@ -17,17 +17,16 @@ const { slug, name, lat, lng, precise } = Astro.props;
   import * as maplibregl from 'maplibre-gl';
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
   import 'maplibre-gl/dist/maplibre-gl.css';
+  import { followTheme, plainStyle, styleUrl } from '../lib/mapTheme';
 
   maplibregl.setWorkerUrl(workerUrl);
   const el = document.getElementById('area-map')!;
   const here = el.dataset.slug!;
   const center: [number, number] = [Number(el.dataset.lng), Number(el.dataset.lat)];
   const precise = Boolean(el.dataset.precise);
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  const BG = dark ? '#1c2128' : '#e8eef3';
   const map = new maplibregl.Map({
     container: el,
-    style: `https://tiles.openfreemap.org/styles/${dark ? 'dark' : 'positron'}`,
+    style: styleUrl(),
     center,
     zoom: precise ? 13 : 11,
     cooperativeGestures: true,
@@ -36,10 +35,11 @@ const { slug, name, lat, lng, precise } = Astro.props;
   map.on('error', () => {
     if (fellBack || map.isStyleLoaded()) return;
     fellBack = true;
-    map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': BG } }] });
+    map.setStyle(plainStyle());
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.addControl(new maplibregl.FullscreenControl({ container: el }));
+  followTheme(map, ['spaces']);
 
   map.on('load', async () => {
     const spaces: Array<{ slug: string; name: string; city?: string; warning?: unknown; geo?: { lat: number; lng: number }; geo_precision?: string }> =

@@ -56,6 +56,10 @@ const built = new Date().toISOString().slice(0, 10);
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/icon.png" />
     <meta name="theme-color" content="#ffffff" />
+    <!-- Light by default; a saved choice from the header toggle wins. Runs before paint so there's no flash. -->
+    <script is:inline>
+      try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+    </script>
     <slot name="head" />
   </head>
   <body>
@@ -68,6 +72,9 @@ const built = new Date().toISOString().slice(0, 10);
         <a href="/resources/">Resources</a>
         <a href="/about/">About</a>
         <a class="button" href="/add/">Add a space</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Switch to the dark theme">
+          <span class="when-light" aria-hidden="true">🌙</span><span class="when-dark" aria-hidden="true">☀️</span>
+        </button>
       </nav>
     </header>
     <main id="main">
@@ -86,5 +93,26 @@ const built = new Date().toISOString().slice(0, 10);
         · built {built}
       </p>
     </footer>
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        const sync = () => {
+          const dark = document.documentElement.dataset.theme === 'dark';
+          btn.setAttribute('aria-pressed', String(dark));
+          btn.title = dark ? 'Switch to the light theme' : 'Switch to the dark theme';
+          document.querySelector('meta[name="theme-color"]').content = dark ? '#0d1117' : '#ffffff';
+        };
+        sync();
+        btn.addEventListener('click', () => {
+          const dark = document.documentElement.dataset.theme !== 'dark';
+          if (dark) document.documentElement.dataset.theme = 'dark';
+          else delete document.documentElement.dataset.theme;
+          try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+          sync();
+          // Maps listen for this to swap their tiles.
+          document.dispatchEvent(new CustomEvent('theme:change', { detail: dark ? 'dark' : 'light' }));
+        });
+      })();
+    </script>
   </body>
 </html>
