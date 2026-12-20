@@ -89,7 +89,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     <div class="examples" id="examples">
       <span>Try:</span>
       {EXAMPLES.map(([ex, what]) => (
-        <span class="example"><button type="button" class="example-button" data-example={ex}><code>{ex}</code></button> <span class="example-what">{what}</span></span>
+        <span class="example"><button type="button" class="example-button" data-example={ex}><code>{ex.split(' ').map((t, i) => <>{i > 0 && ' '}<span class="token">{t}</span></>)}</code></button> <span class="example-what">{what}</span></span>
       ))}
     </div>
 
