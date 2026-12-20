@@ -4,7 +4,7 @@ kinds: ["makerspace", "hackerspace"]
 status: "unverified"
 province: "AB"
 city: "Edmonton"
-address: "#201, 10575 114 St NW, Edmonton, AB"
+address: "15923 114 Ave NW, Edmonton, AB T5M 2Z3"
 geo: { lat: 53.5461, lng: -113.4938 }
 geo_precision: "city"
 website: "https://ents.ca/"

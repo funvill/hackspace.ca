@@ -1,8 +1,8 @@
 ---
 name: "CrashBang Labs (Regina)"
 kinds: ["hackerspace"]
-status: "unverified"
-status_note: "Legacy listing from the hackerspaces.org wiki; may no longer be active."
+status: "closed"
+status_note: "The hackerspaces.org wiki has listed CrashBang Labs as closed since 2020."
 province: "SK"
 city: "Regina"
 geo: { lat: 50.4452, lng: -104.6189 }

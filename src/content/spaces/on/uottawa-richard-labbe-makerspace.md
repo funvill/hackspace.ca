@@ -5,8 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Ottawa"
 address: "STM 107, 150 Louis-Pasteur, Ottawa, ON K1N 6N5"
-geo: { lat: 45.4215, lng: -75.6972 }
-geo_precision: "city"
+geo: { lat: 45.4203, lng: -75.6802 }
+geo_precision: "address"
 website: "https://www.uottawa.ca/faculty-engineering/centre-entrepreneurship-engineering-design/facilities/richard-labbe-makerspace"
 access: ["students-only", "public-drop-in"]
 cost: "free"
