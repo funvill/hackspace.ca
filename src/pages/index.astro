@@ -27,7 +27,7 @@ const groups = (Object.keys(NAMESPACES) as (keyof typeof NAMESPACES)[])
 const CURATED = [
   'kind:Hackerspace', 'kind:Makerspace', 'kind:FabLab', 'kind:ToolLibrary', 'kind:LibraryMakerspace', 'kind:CampusMakerspace',
   'kind:ArtistStudios', 'kind:ArtsCentre', 'equipment:LaserCutter', 'equipment:3dPrinter', 'equipment:WoodShop', 'access:PublicDropIn',
-  'cost:Free', 'language:French', 'location:MetroVancouver', 'location:Toronto', 'location:Montreal', 'location:Calgary',
+  'access:OpenNight', 'cost:Free', 'language:French', 'location:MetroVancouver', 'location:Toronto', 'location:Montreal', 'location:Calgary',
 ];
 const curated = CURATED.map((tok) => counts.get(tok.toLowerCase())).filter((c) => c !== undefined);
 const EXAMPLES = [
@@ -78,6 +78,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
       <label class="sort">Sort by
         <select id="sort">
           <option value="random">Shuffled</option>
+          <option value="near">Nearest to me</option>
           <option value="location">Province</option>
           <option value="kind">Kind of space</option>
           <option value="name">Name</option>
@@ -120,6 +121,10 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
   const active = $('active-tags');
   const suggest = $('suggest');
   const tagInfo: TagInfo[] = JSON.parse($('tag-data').textContent!);
+  const emptyTips = document.createElement('p');
+  emptyTips.className = 'empty-tips';
+  emptyTips.hidden = true;
+  $('empty').after(emptyTips);
   // Each tag's icon, read from the tag buttons already on the page (the tag browser has them all).
   for (const el of document.querySelectorAll<HTMLElement>('.tag[data-tag] .tag-icon')) {
     const t = tagInfo.find((x) => x.key === el.parentElement!.dataset.tag);
@@ -153,25 +158,66 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     return out;
   }
 
+  // Spaces in a map cluster the visitor clicked, or null for no map filter.
+  let area: Set<string> | null = null;
+  // The visitor's location, once they pick "Nearest to me".
+  let here: { lat: number; lng: number } | null = null;
+
+  function matches(c: HTMLLIElement, query: Query, showInactive: boolean, inArea: Set<string> | null) {
+    const d = c.dataset;
+    const has = cardTags.get(c)!;
+    return (
+      [...query.tags.values()].every((keys) => keys.some((k) => has.has(k))) &&
+      !query.not.some((k) => has.has(k)) &&
+      query.words.every((w) => d.search!.includes(w)) &&
+      !query.notWords.some((w) => d.search!.includes(w)) &&
+      (showInactive || query.tags.has('status') || (d.status !== 'closed' && d.status !== 'paused')) &&
+      (!inArea || inArea.has(d.slug!))
+    );
+  }
+  const countMatches = (query: Query, showInactive: boolean, inArea: Set<string> | null) =>
+    cards.filter((c) => matches(c, query, showInactive, inArea)).length;
+
+  /** Kilometres from the visitor, or Infinity when either location is unknown. */
+  function km(c: HTMLLIElement) {
+    if (!here || !c.dataset.lat) return Infinity;
+    const rad = Math.PI / 180;
+    const lat1 = here.lat * rad, lat2 = Number(c.dataset.lat) * rad;
+    const dLat = lat2 - lat1, dLng = (Number(c.dataset.lng) - here.lng) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(h));
+  }
+  // A distance label on each card, filled in when sorting by distance.
+  const distanceLabel = new Map(cards.map((c) => {
+    const s = document.createElement('span');
+    s.className = 'card-distance';
+    s.hidden = true;
+    c.querySelector('.card-place')!.append(s);
+    return [c, s];
+  }));
+
   function apply() {
     const query = parse(q.value);
-    const statusAsked = query.tags.has('status');
     const visible: string[] = [];
     for (const c of cards) {
-      const d = c.dataset;
-      const has = cardTags.get(c)!;
-      const show =
-        [...query.tags.values()].every((keys) => keys.some((k) => has.has(k))) &&
-        !query.not.some((k) => has.has(k)) &&
-        query.words.every((w) => d.search!.includes(w)) &&
-        !query.notWords.some((w) => d.search!.includes(w)) &&
-        (inactive.checked || statusAsked || (d.status !== 'closed' && d.status !== 'paused'));
+      const show = matches(c, query, inactive.checked, area);
       c.hidden = !show && !c.classList.contains('expanded');
-      if (show) visible.push(d.slug!);
+      if (show) visible.push(c.dataset.slug!);
+    }
+    const near = sort.value === 'near' && here !== null;
+    for (const [c, s] of distanceLabel) {
+      const d = near ? km(c) : Infinity;
+      s.hidden = d === Infinity;
+      // Spaces with only a city-centre location get a rounded, hedged distance.
+      const approx = 'approx' in c.dataset;
+      const n = d < 10 && !approx ? d.toFixed(1) : Math.max(1, Math.round(d)).toLocaleString('en-CA');
+      s.textContent = `${approx ? 'about ' : ''}${n} km away`;
+      s.title = approx ? 'Measured to the city centre: this space has no street address on file' : '';
     }
     const name = (a: HTMLElement, b: HTMLElement) => a.dataset.name!.localeCompare(b.dataset.name!);
     const by: Record<string, (a: HTMLLIElement, b: HTMLLIElement) => number> = {
       random: (a, b) => rank.get(a)! - rank.get(b)!,
+      near: (a, b) => km(a) - km(b) || name(a, b),
       location: (a, b) => a.dataset.location!.localeCompare(b.dataset.location!) || name(a, b),
       kind: (a, b) => a.dataset.kind!.localeCompare(b.dataset.kind!) || name(a, b),
       name,
@@ -180,6 +226,10 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     };
     // Sort, then add a heading wherever the group changes (not when shuffled).
     const groupOf: Record<string, (c: HTMLLIElement) => string> = {
+      near: (c) => {
+        const d = km(c);
+        return d < 10 ? 'Within 10 km' : d < 50 ? '10 to 50 km' : d < 200 ? '50 to 200 km' : d < Infinity ? 'More than 200 km' : 'Distance unknown';
+      },
       location: (c) => c.dataset.provinceName!,
       kind: (c) => c.dataset.kindLabel!,
       name: (c) => (/[a-z]/i.test(c.dataset.name![0]) ? c.dataset.name![0].toUpperCase() : '#'),
@@ -233,10 +283,46 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
         return b;
       }),
     );
-    active.hidden = query.tokens.length === 0;
+    if (area) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill pill-area';
+      b.title = 'Show spaces from the whole map again';
+      b.textContent = `📍 ${area.size} ${area.size === 1 ? 'space' : 'spaces'} from the map`;
+      active.prepend(b);
+    }
+    active.hidden = query.tokens.length === 0 && !area;
 
     $('count').textContent = `${visible.length} of ${cards.length} spaces`;
     $('empty').hidden = visible.length > 0;
+    // When nothing matches, offer the one change that brings the most spaces back.
+    const tips: HTMLButtonElement[] = [];
+    if (visible.length === 0) {
+      const tip = (text: string, set: Record<string, string>) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'empty-tip';
+        b.textContent = text;
+        Object.assign(b.dataset, set);
+        tips.push(b);
+      };
+      const parts = q.value.trim().split(/\s+/).filter(Boolean);
+      const options = parts.map((tok) => {
+        const rest = parts.filter((p) => p !== tok).join(' ');
+        return { tok, rest, n: countMatches(parse(rest), inactive.checked, area) };
+      }).filter((o) => o.n > 0).sort((a, b) => b.n - a.n);
+      for (const o of options.slice(0, 3)) tip(`Remove ${o.tok} (${o.n} ${o.n === 1 ? 'space' : 'spaces'})`, { q: o.rest });
+      if (area) {
+        const n = countMatches(query, inactive.checked, null);
+        if (n) tip(`Look beyond the map area (${n})`, { clearArea: '1' });
+      }
+      if (!inactive.checked) {
+        const n = countMatches(query, true, area);
+        if (n) tip(`Include closed and paused spaces (${n})`, { showInactive: '1' });
+      }
+    }
+    emptyTips.replaceChildren(...tips);
+    emptyTips.hidden = tips.length === 0;
     const url = new URL(location.href);
     if (q.value.trim()) url.searchParams.set('q', q.value.trim());
     else url.searchParams.delete('q');
@@ -343,6 +429,17 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     if (!card) return;
     for (const c of cards) if (c !== card && c.classList.contains('expanded')) closeCard(c, false);
     card.hidden = false;
+    // An open card takes a whole row. Start that row where the card already is, so it
+    // opens in place instead of jumping below the cards beside it.
+    if (!card.classList.contains('expanded')) {
+      let first: HTMLElement = card;
+      for (let p = card.previousElementSibling as HTMLElement | null; p; p = p.previousElementSibling as HTMLElement | null) {
+        if (p.hidden) continue;
+        if (p.offsetTop !== card.offsetTop) break;
+        first = p;
+      }
+      if (first !== card) list.insertBefore(card, first);
+    }
     setExpanded(card, true);
     if (!document.fullscreenElement) card.scrollIntoView({ behavior: 'smooth', block });
     document.dispatchEvent(new CustomEvent('spaces:focus', { detail: slug }));
@@ -361,7 +458,16 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     const ex = target.closest<HTMLElement>('.example-button');
     if (ex) { q.value = ex.dataset.example!; apply(); q.focus(); return; }
     const pill = target.closest<HTMLElement>('.pill');
+    if (pill?.classList.contains('pill-area')) { area = null; apply(); return; }
     if (pill) { removeToken(pill.dataset.remove!); return; }
+    const tip = target.closest<HTMLElement>('.empty-tip');
+    if (tip) {
+      if (tip.dataset.q !== undefined) q.value = tip.dataset.q;
+      if (tip.dataset.clearArea) area = null;
+      if (tip.dataset.showInactive) inactive.checked = true;
+      apply();
+      return;
+    }
     if (target.closest('a')) return;
     const card = target.closest<HTMLLIElement>('.card');
     if (!card) return;
@@ -373,7 +479,41 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     history.replaceState(null, '', location.pathname + location.search + `#${card.dataset.slug}`);
   });
 
-  for (const el of [sort, inactive]) el.addEventListener('input', apply);
+  inactive.addEventListener('input', apply);
+  // "Nearest to me" needs the visitor's location. Ask once; if they say no, go back to the last sort.
+  let lastSort = sort.value === 'near' ? 'random' : sort.value;
+  function locate() {
+    $('count').textContent = 'Finding your location…';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; apply(); },
+      () => {
+        sort.value = lastSort;
+        apply();
+        $('count').textContent += '. Your location wasn\u2019t available, so the list isn\u2019t sorted by distance.';
+      },
+      { maximumAge: 10 * 60 * 1000, timeout: 15000 },
+    );
+  }
+  sort.addEventListener('input', () => {
+    if (sort.value === 'near' && !here) { apply(); locate(); return; }
+    if (sort.value !== 'near') lastSort = sort.value;
+    apply();
+  });
+  // Hovering a card lights up its pin on the map.
+  for (const c of cards) {
+    c.addEventListener('mouseenter', () => document.dispatchEvent(new CustomEvent('spaces:hover', { detail: c.dataset.slug })));
+    c.addEventListener('mouseleave', () => document.dispatchEvent(new CustomEvent('spaces:hover', { detail: '' })));
+  }
+  // Hovering a pin lights up its card.
+  document.addEventListener('spaces:pin-hover', (e) => {
+    const slug = (e as CustomEvent<string>).detail;
+    for (const c of cards) c.classList.toggle('pin-hover', c.dataset.slug === slug);
+  });
+  // Clicking a cluster on the map narrows the list to the spaces in it.
+  document.addEventListener('spaces:area', (e) => {
+    area = new Set((e as CustomEvent<string[]>).detail);
+    apply();
+  });
 
   window.addEventListener('hashchange', () => openCard(location.hash.slice(1)));
   document.addEventListener('spaces:select', (e) => {
@@ -390,5 +530,6 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
   q.value = params.get('q') ?? '';
   if (params.get('sort')) sort.value = params.get('sort')!;
   apply();
+  if (sort.value === 'near') locate();
   if (location.hash) openCard(decodeURIComponent(location.hash.slice(1)));
 </script>

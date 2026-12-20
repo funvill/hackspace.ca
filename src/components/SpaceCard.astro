@@ -37,6 +37,9 @@ const warn = d.warning;
   data-added={d.added.toISOString()}
   data-tags={[...tags.map((t) => t.key), ...aliasKeys(space)].join(' ')}
   data-search={searchText}
+  data-lat={d.geo?.lat}
+  data-lng={d.geo?.lng}
+  data-approx={d.geo && d.geo_precision !== 'address' ? '' : undefined}
 >
   <button class="card-toggle" type="button" aria-expanded="false" aria-controls={`${slug}-details`}>
     {warn
@@ -63,6 +66,7 @@ const warn = d.warning;
   </button>
   <p class="tags">{shortTags.map((t) => <Tag tag={t} />)}</p>
   <div class="card-description"><Content /></div>
+  {d.open_night && <p class="card-open"><span aria-hidden="true">🌙</span> {d.open_night}</p>}
 
   <div class="card-details" id={`${slug}-details`} hidden>
     <button type="button" class="card-close" aria-label={`Close ${d.name}`} title="Close">

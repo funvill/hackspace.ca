@@ -241,3 +241,50 @@ input[type="search"] { width: 100%; }
   .cards { grid-template-columns: 1fr; }
   .card-actions { gap: .5rem 1rem; }
 }
+
+/* Open night on the closed card, distance when sorted by it */
+.card-open { margin: 0; font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.card-distance { display: inline-block; margin-left: .4rem; padding: 0 .45rem; border-radius: 999px; font-size: .75rem; background: var(--accent-soft); color: var(--accent); }
+.card-distance[hidden] { display: none; }
+/* The card whose pin is under the mouse on the map */
+.card.pin-hover { border-color: var(--card-line); box-shadow: 0 0 0 3px #f76707; }
+.pill-area { background: #f76707; }
+.empty-tips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: -.5rem; }
+.empty-tips[hidden] { display: none; }
+.empty-tip { font: inherit; font-size: .9rem; padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--bg); color: var(--accent); cursor: pointer; }
+.empty-tip:hover { background: var(--accent-soft); }
+
+/* Dark mode follows the visitor's system setting */
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --surface: #161b22; --text: #e6edf3; --muted: #9198a1; --border: #3d444d;
+    --accent: #4493f8; --accent-soft: #12263f; --accent-text: #ffffff; --warn-bg: #3b2e00; --warn: #e3b341;
+  }
+  .site-header nav a.button, .button { background: #1f6feb; }
+  .suggest { box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
+  .suggest code, .tag-browser code, .example-button code { color: #d2a8ff; }
+  .example-button code { background: #2a1f3d; }
+  .search input[type="search"]:hover, .sort select:hover { border-color: #656c76; }
+  .sort select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%239198a1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .tag-location { background: #0c2d4a; border-color: #1c4f7c; }
+  .tag-kind { background: #261d45; border-color: #4a3a85; }
+  .tag-equipment { background: #3a2410; border-color: #6e4419; }
+  .tag-access { background: #12301a; border-color: #285c33; }
+  .tag-cost { background: #33290a; border-color: #665314; }
+  .tag-language { background: #0d3029; border-color: #1d5c4f; }
+  .tag-status { background: #21262d; border-color: #3d444d; }
+  .tag-tag { background: #3b1529; border-color: #6e2a4c; }
+  .card {
+    --card-tint: hsl(var(--hue) 22% 13%); --card-line: hsl(var(--hue) 55% 62%);
+    border-color: hsl(var(--hue) 25% 28%);
+  }
+  .card:hover { box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
+  .card.expanded { box-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
+  .card-icon { box-shadow: 0 0 0 1px hsl(var(--hue) 20% 30%); }
+  .card-details, .details-body .card-minimap { border-color: hsl(var(--hue) 20% 26%); }
+  .card-close { border-color: hsl(var(--hue) 20% 32%); }
+  .card.card-warning { --card-tint: #2d1214; --card-line: #ff7b72; border-color: #da3633; background: repeating-linear-gradient(135deg, #2d1214 0 14px, #3a1618 14px 28px); }
+  .warning-link, .socials a.maps-link { color: #ff7b72; }
+  .pill-not { background: #da3633; }
+}
