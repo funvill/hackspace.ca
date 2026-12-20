@@ -166,8 +166,18 @@ const ignored = new Set(
 );
 // Arts centres in OSM are mostly stages and galleries; these names almost
 // never have studios people can use.
-const VENUE = /theat(re|er)|théâtre|concert|auditorium|hall\b|church|église|chapel|chapelle|dance|danse|music|musique|museum|musée|selfie|lodge|event centre|performing arts/i;
-const isKnown = (l) => (l.source === 'osm' && l.kind === 'arts centre' && VENUE.test(l.name)) || ignored.has(l.ref) || ignored.has(norm(l.name)) || known.names.has(norm(l.name)) || (host(l.website) && !SHARED.has(host(l.website)) && known.hosts.has(host(l.website)));
+const VENUE = /theat(re|er)|théâtre|concert|auditorium|hall\b|church|église|chapel|chapelle|dance|danse|music|musique|museum|musée|selfie|lodge|event centre|performing arts|circus|cirque|\bsalle\b|maison de la culture|^(?!.*arts? cent).*\bgall?er(y|ie)\b|galerie/i;
+// OSM "studio" is mostly broadcasters, film stages and recording studios.
+// Co-ops and collectives are kept: some film co-ops lend gear to members.
+const MEDIA = /radio|\bfm\b|\d+\.\d|\btv\b|tfo|ctv|cbc|zoomer|film|cin[ée]|motion picture|\bstages?\b|music|musique|audio|sound|record|rehears|production|media|m[ée]dia|broadcast|t[ée]l[ée]vision|visual effects|\bfx\b|animation|cartoon|podcast|dance|acting|back ?lot|warehouse|building \d|ultrasound|\bmels\b|circus/i;
+const COLLECTIVE = /co-?op|coop[ée]rative|collective/i;
+// Paint-your-own pottery cafés.
+const PAINT_YOUR_OWN = /paint your own|crock a doodle|color me mine|colour time|caf[ée]/i;
+const isNoise = (l) => l.source.startsWith('osm') && (
+  (l.kind === 'arts centre' && VENUE.test(l.name)) ||
+  (l.kind === 'studio' && MEDIA.test(l.name) && !COLLECTIVE.test(l.name)) ||
+  (l.kind === 'pottery studio' && PAINT_YOUR_OWN.test(l.name)));
+const isKnown = (l) => isNoise(l) || ignored.has(l.ref) || ignored.has(norm(l.name)) || known.names.has(norm(l.name)) || (host(l.website) && !SHARED.has(host(l.website)) && known.hosts.has(host(l.website)));
 
 // The Quebec association of artist-run centres publishes its members as
 // CC0 open data. Many are galleries only, so each still needs checking for

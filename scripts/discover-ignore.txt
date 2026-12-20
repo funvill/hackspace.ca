@@ -17,7 +17,6 @@ https://www.fablabs.io/labs/fablab4d
 https://www.fablabs.io/labs/IFWE
 # Never opened or no sign of life
 https://www.fablabs.io/labs/fablabatlantic
-https://www.fablabs.io/labs/fablabmuseebombardier
 https://www.fablabs.io/labs/fablabdeseptiles
 https://www.fablabs.io/labs/fablabchamplain
 https://www.fablabs.io/labs/orangemecanique
@@ -53,3 +52,39 @@ The Visual Arts Centre     # listed as Visual Arts Centre
 Vancouver Hack Space       # listed
 Hornby Spark               # listed
 District 3 Innovation Center  # listed
+
+# discover leads checked 2026-12-20 (second run) and left out
+Atelier Olympia            # bike shop and café, not DIY
+Le Brake Café              # Atelier Olympia's café
+Cyclepath                  # bike shop
+IEEE Concordia             # student branch, no open lab
+Northumberland Makers      # youth STEM programs at Venture13, no open space
+Helios Makerspace          # website down, no news since 2018
+Makerspace for Art         # listed as MakeSpace North Park
+SPL Makerspace             # listed as Selwyn Public Library makerspace
+Fab lab Outaouais par La Fabrique Mobile de l'Outaouais  # listed
+PolyFab Normand Brais      # listed
+Aberthau Potters' Club     # club at West Point Grey Community Centre, listed
+Burnaby Potter's Guild     # guild at the Shadbolt Centre, listed
+The Clay Room              # paint-your-own pottery
+Crankpots Ceramics Studio  # paint-your-own pottery
+The Create Shop            # paint-your-own studio
+Burnaby Art Council        # gallery and programs, no studio
+Progress 1422              # theatre and dance companies
+North Delta Centre for the Arts   # theatre and meeting rooms
+Tsawwassen Arts Centre     # theatre and meeting rooms
+Newton Cultural Centre     # theatre and meeting rooms
+Jericho Arts Centre        # theatre
+Deep Cove Cultural Centre  # theatre
+Abbotsford Arts Centre     # school district program
+Sparrow Artspace           # gallery and residencies
+Artscape Youngplace        # rented studios and event space
+Shenkman Arts Centre       # venue; its pottery school is a separate lead
+The Effie Arts Collective  # music venue
+Mainframe Studios          # animation company
+Village Works              # content production company
+Groupe Intervention Vidéo (GIV)   # distribution, no equipment access
+Vidéographe                # distribution and programming
+Arprim, centre d'essai en art imprimé   # exhibitions
+La Chambre Blanche         # residencies and exhibitions
+ARCMTL                     # archive and events
