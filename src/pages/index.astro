@@ -37,7 +37,7 @@ const EXAMPLES = [
   ['location:Toronto kind:Hackerspace', 'both must match'],
   ['location:Quebec -kind:LibraryMakerspace', 'leave a kind out'],
 ];
-const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token: `${tag.ns}:${tag.value}`, label: tag.label, n }));
+const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token: `${tag.ns}:${tag.value}`, label: tag.label, icon: tag.icon, n }));
 ---
 <Base>
   <h1>Creative spaces across Canada</h1>
@@ -110,7 +110,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
 <script>
   import { tagKey } from '../lib/tags';
 
-  type TagInfo = { key: string; token: string; label: string; n: number };
+  type TagInfo = { key: string; token: string; label: string; icon?: string; n: number };
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const list = $('cards');
   const cards = Array.from(list.querySelectorAll<HTMLLIElement>('.card'));
@@ -223,7 +223,8 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
         b.className = 'pill' + (neg ? ' pill-not' : '') + (byKey.has(key) ? '' : ' pill-unknown');
         b.title = byKey.has(key) ? `Remove ${tok}` : `No space has ${tok.replace(/^-/, '')}. Remove it`;
         b.dataset.remove = tok;
-        b.textContent = (neg ? 'not ' : '') + (byKey.get(key)?.label ?? tok.replace(/^-/, ''));
+        const icon = byKey.get(key)?.icon;
+        b.textContent = (icon ? icon + ' ' : '') + (neg ? 'not ' : '') + (byKey.get(key)?.label ?? tok.replace(/^-/, ''));
         return b;
       }),
     );
@@ -283,7 +284,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
         const n = document.createElement('span');
         n.className = 'tag-count';
         n.textContent = String(t.n);
-        li.append(code, ' ', t.label, ' ', n);
+        li.append(code, ' ', t.icon ? `${t.icon} ${t.label}` : t.label, ' ', n);
         return li;
       }),
     );

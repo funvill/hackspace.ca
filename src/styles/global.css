@@ -90,6 +90,9 @@ input[type="search"] { width: 100%; }
 }
 .tag:hover { border-color: var(--accent); }
 .tag-count { color: var(--muted); font-size: .75rem; }
+/* Emoji sit a touch large next to small text; this keeps the pill height steady. */
+.tag-icon { font-size: .95em; line-height: 1; margin-right: -.1rem; }
+.tag.excluded .tag-icon { text-decoration: none; }
 /* A different tint for each kind of tag */
 .tag-location { background: #e7f5ff; border-color: #a5d8ff; }
 .tag-kind { background: #f3f0ff; border-color: #d0bfff; }
@@ -146,7 +149,7 @@ input[type="search"] { width: 100%; }
 /* When a long title or many tags leave less room, fade the text out instead of slicing a line in half. */
 .card:not(.expanded) .card-description { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent); }
 .card-footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; }
-.more { font-size: .85rem; color: var(--accent); }
+.more { flex: none; white-space: nowrap; font-size: .85rem; color: var(--accent); }
 .more::after { content: "More details"; }
 .card.expanded { grid-column: 1 / -1; height: auto; cursor: default; border-color: var(--card-line); box-shadow: 0 2px 12px rgba(31, 35, 40, .1); }
 .card.expanded .card-description p { display: block; -webkit-line-clamp: unset; }

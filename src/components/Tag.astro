@@ -5,5 +5,5 @@ interface Props { tag: Tag; count?: number }
 const { tag, count } = Astro.props;
 ---
 <button type="button" class={`tag tag-${tag.ns}`} data-tag={tag.key} data-token={`${tag.ns}:${tag.value}`} title={`${tag.ns}:${tag.value}`}>
-  {tag.label}{count !== undefined && <span class="tag-count">{count}</span>}
+  {tag.icon && <span class="tag-icon" aria-hidden="true">{tag.icon}</span>}{tag.label}{count !== undefined && <span class="tag-count">{count}</span>}
 </button>
