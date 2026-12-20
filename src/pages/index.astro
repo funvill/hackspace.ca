@@ -366,7 +366,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     const card = target.closest<HTMLLIElement>('.card');
     if (!card) return;
     if (card.classList.contains('expanded')) {
-      if (target.closest('.card-toggle, .more')) closeCard(card);
+      if (target.closest('.card-toggle, .more, .card-close')) closeCard(card);
       return;
     }
     openCard(card.dataset.slug!, 'nearest');

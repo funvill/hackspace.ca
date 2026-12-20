@@ -65,6 +65,9 @@ const warn = d.warning;
   <div class="card-description"><Content /></div>
 
   <div class="card-details" id={`${slug}-details`} hidden>
+    <button type="button" class="card-close" aria-label={`Close ${d.name}`} title="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
     {d.status_note && <p class="status-note">{d.status_note}</p>}
     {moreTags.length > 0 && <p class="tags">{moreTags.map((t) => <Tag tag={t} />)}</p>}
     <div class="details-body">
