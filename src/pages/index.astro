@@ -37,7 +37,7 @@ const EXAMPLES = [
   ['location:Toronto kind:Hackerspace', 'both must match'],
   ['location:Quebec -kind:LibraryMakerspace', 'leave a kind out'],
 ];
-const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token: `${tag.ns}:${tag.value}`, label: tag.label, icon: tag.icon, n }));
+const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token: `${tag.ns}:${tag.value}`, label: tag.label, n }));
 ---
 <Base>
   <h1>Creative spaces across Canada</h1>
@@ -120,6 +120,11 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
   const active = $('active-tags');
   const suggest = $('suggest');
   const tagInfo: TagInfo[] = JSON.parse($('tag-data').textContent!);
+  // Each tag's icon, read from the tag buttons already on the page (the tag browser has them all).
+  for (const el of document.querySelectorAll<HTMLElement>('.tag[data-tag] .tag-icon')) {
+    const t = tagInfo.find((x) => x.key === el.parentElement!.dataset.tag);
+    if (t) t.icon = el.textContent!;
+  }
   const byKey = new Map(tagInfo.map((t) => [t.key, t]));
   const cardTags = new Map(cards.map((c) => [c, new Set(c.dataset.tags!.split(' '))]));
   // Other words people may reach for.
