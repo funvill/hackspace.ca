@@ -31,3 +31,25 @@ http://www.wikidata.org/entity/Q84770575     # Benny Fab
 # RCAAQ leads share one source URL, so list them by name.
 Est-Nord-Est
 Centre Materia
+
+# OpenStreetMap leads checked 2026-12-20 and left out
+Action Potential Lab       # kids' STEAM camps
+Legacy DIY                 # website gone
+MKRLAB                     # website now a different organization
+UnLab                      # domain for sale
+Espace Ville Autrement     # co-working, no workshop
+Bathtub Bikes              # bike shop, not DIY
+Recyclore                  # DIY closed since COVID
+Coopérative de vélos - La Déraille   # no activity since 2019
+Little Ed's Ski & BikeShop # business
+Saint John Arts Centre     # website taken over
+The Deanery Project        # retreat centre, no shop access
+The Sanctuary Arts Centre  # performance and co-working
+Aberdeen Cultural Centre   # houses Atelier Imago, already listed
+Living Arts Centre         # studios for resident artists only
+The Western Front          # hall rental only
+Vox                        # gallery
+The Visual Arts Centre     # listed as Visual Arts Centre
+Vancouver Hack Space       # listed
+Hornby Spark               # listed
+District 3 Innovation Center  # listed

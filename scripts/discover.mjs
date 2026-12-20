@@ -147,7 +147,7 @@ async function fablabs() {
 }
 
 // What we already list, to skip known spaces.
-const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+const norm = (s) => s.replace(/\([^)]*\)/g, '').replace(/^the\s+/i, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const known = { names: new Set(), hosts: new Set() };
 for (const file of await listSpaceFiles()) {
@@ -164,7 +164,10 @@ const ignored = new Set(
     .split(/\r?\n/).map((l) => l.replace(/#.*/, '').trim()).filter(Boolean)
     .map((l) => (l.startsWith('http') ? l : norm(l))),
 );
-const isKnown = (l) => ignored.has(l.ref) || ignored.has(norm(l.name)) || known.names.has(norm(l.name)) || (host(l.website) && !SHARED.has(host(l.website)) && known.hosts.has(host(l.website)));
+// Arts centres in OSM are mostly stages and galleries; these names almost
+// never have studios people can use.
+const VENUE = /theat(re|er)|théâtre|concert|auditorium|hall\b|church|église|chapel|chapelle|dance|danse|music|musique|museum|musée|selfie|lodge|event centre|performing arts/i;
+const isKnown = (l) => (l.source === 'osm' && l.kind === 'arts centre' && VENUE.test(l.name)) || ignored.has(l.ref) || ignored.has(norm(l.name)) || known.names.has(norm(l.name)) || (host(l.website) && !SHARED.has(host(l.website)) && known.hosts.has(host(l.website)));
 
 // The Quebec association of artist-run centres publishes its members as
 // CC0 open data. Many are galleries only, so each still needs checking for
