@@ -1,0 +1,14 @@
+---
+name: "Edmonton New Technology Society (ENTS)"
+kinds: ["makerspace", "hackerspace"]
+status: "unverified"
+province: "AB"
+city: "Edmonton"
+address: "#201, 10575 114 St NW, Edmonton, AB"
+geo: { lat: 53.5461, lng: -113.4938 }
+geo_precision: "city"
+website: "https://ents.ca/"
+access: ["membership"]
+added: 2022-10-22
+---
+ENTS is a non-profit, member-driven society of makers, artists, hobbyists and friends. Members can create, build, repair, and work on projects with like minded people.

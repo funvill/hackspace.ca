@@ -1,0 +1,19 @@
+name: Claim your space
+description: Organizers can claim their listing so updates are reviewed faster and we can check in once a year.
+title: "Claim: "
+labels: ["claim"]
+body:
+  - type: input
+    id: space
+    attributes: { label: Which space? }
+    validations: { required: true }
+  - type: input
+    id: role
+    attributes: { label: Your role, description: "e.g. board member, director, volunteer coordinator" }
+    validations: { required: true }
+  - type: textarea
+    id: proof
+    attributes:
+      label: How can we confirm?
+      description: "Easiest: add the text 'hackspace.ca claim' plus this issue's number to your space's website or social bio for a day, and link it here. Don't post private contact details."
+    validations: { required: true }

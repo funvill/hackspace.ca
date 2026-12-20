@@ -1,0 +1,28 @@
+---
+import { KINDS, PROVINCES, STATUSES } from '../lib/taxonomy';
+import { spaceSlug, spaceUrl, type Space } from '../lib/spaces';
+import Socials from './Socials.astro';
+interface Props { space: Space }
+const { space } = Astro.props;
+const d = space.data;
+---
+<li
+  class="card"
+  data-slug={spaceSlug(space)}
+  data-name={d.name.toLowerCase()}
+  data-province={d.province}
+  data-city={(d.city ?? '').toLowerCase()}
+  data-kinds={d.kinds.join(' ')}
+  data-status={d.status}
+  data-verified={d.last_verified?.toISOString() ?? ''}
+  data-added={d.added.toISOString()}
+>
+  <h3><a href={spaceUrl(space)}>{d.name}</a></h3>
+  <p class="meta">
+    {[d.city, PROVINCES[d.province]].filter(Boolean).join(', ')}
+    {d.status !== 'active' && <span class={`status status-${d.status}`}>{STATUSES[d.status]}</span>}
+  </p>
+  <p class="kinds">{d.kinds.map((k) => <span class="chip">{KINDS[k]}</span>)}</p>
+  {d.open_night && <p class="open-night">{d.open_night}</p>}
+  <Socials website={d.website} socials={d.socials} />
+</li>

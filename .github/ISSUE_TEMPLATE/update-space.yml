@@ -1,0 +1,19 @@
+name: Update a listing
+description: Report a change, a move, a closure or a broken link.
+title: "Update: "
+labels: ["update-space"]
+body:
+  - type: input
+    id: space
+    attributes: { label: Which space? }
+    validations: { required: true }
+  - type: dropdown
+    id: change
+    attributes:
+      label: What changed?
+      options: [Moved to a new address, Closed, No space right now, New website or social links, Hours or open night, Description or equipment, Something else]
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes: { label: Details, description: "What's the correct information? A link that confirms it helps." }
+    validations: { required: true }

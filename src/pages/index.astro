@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import SpaceCard from '../components/SpaceCard.astro';
+import SpaceMap from '../components/SpaceMap.astro';
+import { getSpaces } from '../lib/spaces';
+import { KINDS, PROVINCES } from '../lib/taxonomy';
+
+const spaces = await getSpaces();
+const usedProvinces = Object.entries(PROVINCES).filter(([code]) => spaces.some((s) => s.data.province === code));
+const usedKinds = Object.entries(KINDS).filter(([k]) => spaces.some((s) => s.data.kinds.includes(k as keyof typeof KINDS)));
+---
+<Base>
+  <h1>Creative spaces across Canada</h1>
+  <p class="lead">
+    Hackerspaces, makerspaces, fab labs, tool libraries, studios and other places where people make things together.
+    Find one near you, or <a href="/add/">add a space we're missing</a>.
+  </p>
+
+  <SpaceMap />
+
+  <form class="filters" id="filters" aria-label="Filter spaces">
+    <label>Name or city
+      <input type="search" name="q" placeholder="e.g. Halifax" autocomplete="off" />
+    </label>
+    <label>Province or territory
+      <select name="province">
+        <option value="">All</option>
+        {usedProvinces.map(([code, name]) => <option value={code}>{name}</option>)}
+      </select>
+    </label>
+    <label>Kind of space
+      <select name="kind">
+        <option value="">All</option>
+        {usedKinds.map(([k, label]) => <option value={k}>{label}</option>)}
+      </select>
+    </label>
+    <label>Sort by
+      <select name="sort">
+        <option value="status">Active first</option>
+        <option value="name">Name</option>
+        <option value="verified">Recently verified</option>
+        <option value="added">Newest added</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="inactive" /> Show closed and paused</label>
+  </form>
+
+  <p class="count" id="count" aria-live="polite">{spaces.length} spaces</p>
+  <ul class="cards" id="cards">
+    {spaces.map((space) => <SpaceCard space={space} />)}
+  </ul>
+
+  <p>For full-text search by equipment or description, try <a href="/search/">search</a>.</p>
+
+  <p class="notice">
+    Looking for Vancouver options? This community write-up lists alternatives:
+    <a href="https://blog.abluestar.com/alternatives-to-the-vancouver-hackspace/">Alternatives to the Vancouver HackSpace</a>.
+  </p>
+</Base>
+
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement;
+  const list = document.getElementById('cards')!;
+  const count = document.getElementById('count')!;
+  const cards = Array.from(list.querySelectorAll<HTMLLIElement>('.card'));
+  const statusRank: Record<string, number> = { active: 0, unverified: 1, paused: 2, closed: 3 };
+
+  function apply() {
+    const f = new FormData(form);
+    const q = String(f.get('q') ?? '').trim().toLowerCase();
+    const province = String(f.get('province') ?? '');
+    const kind = String(f.get('kind') ?? '');
+    const inactive = f.get('inactive') === 'on';
+    const sort = String(f.get('sort') ?? 'status');
+
+    const visible: string[] = [];
+    for (const c of cards) {
+      const d = c.dataset;
+      const show =
+        (!q || d.name!.includes(q) || d.city!.includes(q)) &&
+        (!province || d.province === province) &&
+        (!kind || d.kinds!.split(' ').includes(kind)) &&
+        (inactive || (d.status !== 'closed' && d.status !== 'paused'));
+      c.hidden = !show;
+      if (show) visible.push(d.slug!);
+    }
+
+    const by: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      name: (a, b) => a.dataset.name!.localeCompare(b.dataset.name!),
+      verified: (a, b) => (b.dataset.verified ?? '').localeCompare(a.dataset.verified ?? ''),
+      added: (a, b) => b.dataset.added!.localeCompare(a.dataset.added!),
+      status: (a, b) => statusRank[a.dataset.status!] - statusRank[b.dataset.status!] || a.dataset.name!.localeCompare(b.dataset.name!),
+    };
+    cards.sort(by[sort] ?? by.status).forEach((c) => list.appendChild(c));
+
+    count.textContent = `${visible.length} of ${cards.length} spaces`;
+    document.dispatchEvent(new CustomEvent('spaces:filter', { detail: visible }));
+    const params = new URLSearchParams();
+    for (const [k, v] of f.entries()) if (v && !(k === 'sort' && v === 'status')) params.set(k, String(v));
+    history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+  }
+
+  // Restore filters from the URL so a filtered view can be shared.
+  const initial = new URLSearchParams(location.search);
+  for (const [k, v] of initial.entries()) {
+    const el = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement | null;
+    if (!el) continue;
+    if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = v === 'on';
+    else el.value = v;
+  }
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  document.addEventListener('spaces:map-ready', apply);
+  apply();
+</script>

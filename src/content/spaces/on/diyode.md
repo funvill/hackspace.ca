@@ -1,0 +1,14 @@
+---
+name: "DIYode"
+kinds: ["makerspace"]
+status: "unverified"
+province: "ON"
+city: "Guelph"
+address: "700 York Rd, Guelph, ON"
+geo: { lat: 43.5448, lng: -80.2482 }
+geo_precision: "city"
+website: "https://diyode.com/blog/"
+equipment: ["wood-shop", "metal-shop", "electronics"]
+added: 2022-10-22
+---
+A community workshop for making, with shared tools and space for woodworking, metalworking, electronics, and prototyping.

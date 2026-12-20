@@ -1,3 +1,9 @@
+// Checks every link in the space listings (src/content/spaces/**/*.md).
+// Originally written for the old index.html; now reads the markdown files.
+//
+//   node scripts/check-links.mjs                       # check all listings
+//   node scripts/check-links.mjs --report=report.md    # also write a markdown table of bad links
+//   options: --concurrency=8 --timeout=15000 --retries=2 --retryDelay=250
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -8,7 +14,8 @@ const DEFAULT_RETRIES = 2;
 const DEFAULT_RETRY_DELAY_MS = 250;
 
 const args = process.argv.slice(2);
-const fileArg = args.find((a) => !a.startsWith('--')) ?? 'index.html';
+const dirArg = args.find((a) => !a.startsWith('--')) ?? 'src/content/spaces';
+const reportArg = args.find((a) => a.startsWith('--report='));
 const concurrencyArg = args.find((a) => a.startsWith('--concurrency='));
 const timeoutArg = args.find((a) => a.startsWith('--timeout='));
 const retriesArg = args.find((a) => a.startsWith('--retries='));
@@ -37,25 +44,32 @@ if (!Number.isFinite(retryDelayMs) || retryDelayMs < 0 || retryDelayMs > 60000) 
 }
 
 const workspaceRoot = process.cwd();
-const htmlPath = path.isAbsolute(fileArg) ? fileArg : path.join(workspaceRoot, fileArg);
+const spacesDir = path.isAbsolute(dirArg) ? dirArg : path.join(workspaceRoot, dirArg);
 
-const html = await fs.readFile(htmlPath, 'utf8');
-
-const hrefRegex = /href\s*=\s*(?:"([^"]+)"|'([^']+)')/gi;
-const urls = new Set();
-for (const match of html.matchAll(hrefRegex)) {
-  const href = (match[1] ?? match[2] ?? '').trim();
-  if (!href) continue;
-  if (href.startsWith('#')) continue;
-  if (href.startsWith('mailto:')) continue;
-  if (href.startsWith('tel:')) continue;
-  if (href.startsWith('javascript:')) continue;
-  // Ignore relative links like icon.png
-  if (!/^https?:\/\//i.test(href)) continue;
-  urls.add(href);
+async function listMarkdown(dir) {
+  const out = [];
+  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await listMarkdown(p)));
+    else if (entry.name.endsWith('.md')) out.push(p);
+  }
+  return out;
 }
 
-const urlList = Array.from(urls).sort();
+// url -> listing files that use it
+const urls = new Map();
+for (const file of await listMarkdown(spacesDir)) {
+  const text = await fs.readFile(file, 'utf8');
+  for (const match of text.matchAll(/https?:\/\/[^\s"'<>\])]+/gi)) {
+    const href = match[0].replace(/[.,;:]+$/, '');
+    const rel = path.relative(workspaceRoot, file).replaceAll('\\', '/');
+    if (!urls.has(href)) urls.set(href, new Set());
+    urls.get(href).add(rel);
+  }
+}
+
+const urlList = Array.from(urls.keys()).sort();
+
 
 function jitter(ms) {
   if (ms <= 0) return 0;
@@ -181,7 +195,7 @@ async function runPool(items, worker, limit) {
   return results;
 }
 
-console.log(`Checking ${urlList.length} links from ${path.relative(workspaceRoot, htmlPath)} ...`);
+console.log(`Checking ${urlList.length} links from ${path.relative(workspaceRoot, spacesDir)} ...`);
 const results = await runPool(urlList, checkUrl, concurrency);
 
 const bad = results.filter((r) => !r.ok);
@@ -191,6 +205,20 @@ console.log('\nSummary');
 console.log(`OK: ${results.length - bad.length}`);
 console.log(`Redirects: ${redirected.length}`);
 console.log(`Bad: ${bad.length}`);
+
+if (reportArg) {
+  const reportPath = reportArg.split('=')[1];
+  const lines = bad.length
+    ? [
+        `${bad.length} of ${results.length} links failed on ${new Date().toISOString().slice(0, 10)}.`,
+        '',
+        '| Listing | URL | Result |',
+        '| --- | --- | --- |',
+        ...bad.map((r) => `| ${[...urls.get(r.url)].join('<br>')} | ${r.url} | ${r.status || 'ERR'}${r.error ? ` ${r.error}` : ''} |`),
+      ]
+    : ['All links OK.'];
+  await fs.writeFile(reportPath, lines.join('\n') + '\n');
+}
 
 if (bad.length) {
   console.log('\nBad links');

@@ -1,0 +1,45 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const TOPICS = {
+  'starting-a-space': 'Starting a space',
+  money: 'Money and grants',
+  safety: 'Safety and insurance',
+  'running-a-space': 'Running a space',
+  network: 'Networks and directories',
+  visiting: 'Visiting a space',
+  learning: 'Learning',
+} as const;
+
+const resources = await getCollection('resources');
+const groups = await Promise.all(
+  (Object.keys(TOPICS) as (keyof typeof TOPICS)[]).map(async (topic) => ({
+    topic,
+    items: await Promise.all(
+      resources
+        .filter((r) => r.data.topic === topic)
+        .sort((a, b) => a.data.title.localeCompare(b.data.title))
+        .map(async (r) => ({ r, Content: (await render(r)).Content })),
+    ),
+  })),
+);
+---
+<Base title="Resources" description="Guides and links for people who run, start or visit creative spaces in Canada.">
+  <h1>Resources</h1>
+  <p class="lead">Guides and links for people who run, start or visit a creative space. Know a good one? <a href="https://github.com/funvill/hackspace.ca/issues/new?template=add-resource.yml">Suggest a resource</a>.</p>
+  {groups.filter((g) => g.items.length).map(({ topic, items }) => (
+    <section>
+      <h2>{TOPICS[topic]}</h2>
+      <ul class="resource-list">
+        {items.map(({ r, Content }) => (
+          <li>
+            {r.data.url ? <a href={r.data.url}><strong>{r.data.title}</strong></a> : <strong>{r.data.title}</strong>}
+            <Content />
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <p class="meta">Coming next: incorporating a non-profit in each province, grants, insurance, safety sign-off checklists and membership tools.</p>
+</Base>
