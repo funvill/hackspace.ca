@@ -22,6 +22,21 @@ const groups = (Object.keys(NAMESPACES) as (keyof typeof NAMESPACES)[])
     tags: [...counts.values()].filter((c) => c.tag.ns === ns).sort((a, b) => b.n - a.n || a.tag.label.localeCompare(b.tag.label)),
   }))
   .filter((g) => g.tags.length > 0);
+// A short, hand-picked list of tags shown under the map. Edit freely: any
+// tag that no space has is left out.
+const CURATED = [
+  'kind:Hackerspace', 'kind:Makerspace', 'kind:FabLab', 'kind:ToolLibrary', 'kind:LibraryMakerspace', 'kind:CampusMakerspace',
+  'kind:ArtistStudios', 'equipment:LaserCutter', 'equipment:3dPrinter', 'equipment:WoodShop', 'access:PublicDropIn',
+  'cost:Free', 'language:French', 'location:MetroVancouver', 'location:Toronto', 'location:Montreal', 'location:Calgary',
+];
+const curated = CURATED.map((tok) => counts.get(tok.toLowerCase())).filter((c) => c !== undefined);
+const EXAMPLES = [
+  ['laser cutter', 'words search names and descriptions'],
+  ['location:BritishColumbia', 'one province'],
+  ['location:Alberta location:Saskatchewan', 'either province'],
+  ['location:Toronto kind:Hackerspace', 'both must match'],
+  ['location:Quebec -kind:LibraryMakerspace', 'leave a kind out'],
+];
 const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token: `${tag.ns}:${tag.value}`, label: tag.label, n }));
 ---
 <Base>
@@ -33,24 +48,37 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
 
   <SpaceMap />
 
-  <section class="filters" aria-label="Filter spaces">
+  <ul id="focus-slot" class="focus-slot" aria-live="polite"></ul>
+
+  <section class="curated" aria-label="Popular tags">
+    {curated.map(({ tag, n }) => <Tag tag={tag} count={n} />)}
+  </section>
+
+  <section class="filters" aria-label="Search and filter spaces">
     <div class="filter-row">
       <div class="search">
-        <label for="q">Filter by tag or word</label>
-        <input type="search" id="q" placeholder="location:BritishColumbia kind:Makerspace laser" autocomplete="off" spellcheck="false"
-          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" />
+        <label for="q" class="visually-hidden">Search</label>
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
+        <input type="search" id="q" placeholder="Search spaces, or filter with tags like location:Ontario" autocomplete="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest" aria-describedby="examples" />
         <ul class="suggest" id="suggest" role="listbox" hidden></ul>
       </div>
-      <label>Sort by
+      <label class="sort">Sort by
         <select id="sort">
           <option value="random">Shuffled</option>
-          <option value="location">Location</option>
+          <option value="location">Province</option>
           <option value="kind">Kind of space</option>
           <option value="name">Name</option>
           <option value="verified">Recently verified</option>
           <option value="added">Newest added</option>
         </select>
       </label>
+    </div>
+    <div class="examples" id="examples">
+      <span>Try:</span>
+      {EXAMPLES.map(([ex, what]) => (
+        <span class="example"><button type="button" class="example-button" data-example={ex}><code>{ex}</code></button> <span class="example-what">{what}</span></span>
+      ))}
     </div>
 
     <div class="active-tags" id="active-tags" hidden></div>
@@ -99,6 +127,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
   const suggest = $('suggest');
   const tagInfo: TagInfo[] = JSON.parse($('tag-data').textContent!);
   const byKey = new Map(tagInfo.map((t) => [t.key, t]));
+  const slot = $('focus-slot');
   const cardTags = new Map(cards.map((c) => [c, new Set(c.dataset.tags!.split(' '))]));
   // Other words people may reach for.
   const NS_ALIAS: Record<string, string> = { province: 'location', territory: 'location', city: 'location', region: 'location', type: 'kind', lang: 'language' };
@@ -139,7 +168,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
         query.words.every((w) => d.search!.includes(w)) &&
         !query.notWords.some((w) => d.search!.includes(w)) &&
         (inactive.checked || statusAsked || (d.status !== 'closed' && d.status !== 'paused'));
-      c.hidden = !show;
+      c.hidden = !show && c.parentElement !== slot;
       if (show) visible.push(d.slug!);
     }
     const name = (a: HTMLElement, b: HTMLElement) => a.dataset.name!.localeCompare(b.dataset.name!);
@@ -151,7 +180,37 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
       verified: (a, b) => (b.dataset.verified ?? '').localeCompare(a.dataset.verified ?? '') || name(a, b),
       added: (a, b) => b.dataset.added!.localeCompare(a.dataset.added!) || name(a, b),
     };
-    cards.sort(by[sort.value] ?? by.random).forEach((c) => list.appendChild(c));
+    // Sort, then add a heading wherever the group changes (not when shuffled).
+    const groupOf: Record<string, (c: HTMLLIElement) => string> = {
+      location: (c) => c.dataset.provinceName!,
+      kind: (c) => c.dataset.kindLabel!,
+      name: (c) => (/[a-z]/i.test(c.dataset.name![0]) ? c.dataset.name![0].toUpperCase() : '#'),
+      verified: (c) => (c.dataset.verified ? 'Verified ' + new Date(c.dataset.verified).toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'Not yet verified'),
+      added: (c) => 'Added in ' + c.dataset.added!.slice(0, 4),
+    };
+    list.querySelectorAll('.group-head').forEach((h) => h.remove());
+    const group = groupOf[sort.value];
+    let last = '';
+    for (const c of cards.sort(by[sort.value] ?? by.random)) {
+      if (c.parentElement === slot) continue;
+      if (group && !c.hidden) {
+        const g = group(c);
+        if (g !== last) {
+          const n = cards.filter((x) => !x.hidden && x.parentElement !== slot && group(x) === g).length;
+          const h = document.createElement('li');
+          h.className = 'group-head';
+          h.setAttribute('role', 'presentation');
+          const title = document.createElement('h2');
+          title.textContent = g;
+          const count = document.createElement('span');
+          count.textContent = `${n} ${n === 1 ? 'space' : 'spaces'}`;
+          h.append(title, count);
+          list.appendChild(h);
+          last = g;
+        }
+      }
+      list.appendChild(c);
+    }
 
     // Highlight chosen tags everywhere, and list them as removable pills.
     const chosen = new Set([...query.tags.values()].flat());
@@ -278,17 +337,23 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     card.querySelector('.card-toggle')!.setAttribute('aria-expanded', String(open));
     (card.querySelector('.card-details') as HTMLElement).hidden = !open;
   }
-  function openCard(slug: string, scroll = true) {
+  // The open card moves up under the map, so the map and the card are both
+  // on screen. Closing it puts it back in the list.
+  function openCard(slug: string) {
     const card = cards.find((c) => c.dataset.slug === slug);
     if (!card) return;
-    for (const c of cards) if (c !== card) setExpanded(c, false);
+    for (const c of cards) if (c !== card && c.classList.contains('expanded')) closeCard(c, false);
     card.hidden = false;
     setExpanded(card, true);
-    if (scroll && !document.fullscreenElement) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    slot.replaceChildren(card);
+    apply();
+    if (!document.fullscreenElement) document.getElementById('map')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
     document.dispatchEvent(new CustomEvent('spaces:focus', { detail: slug }));
   }
-  function closeCard(card: HTMLLIElement) {
+  function closeCard(card: HTMLLIElement, refresh = true) {
     setExpanded(card, false);
+    list.appendChild(card);
+    if (refresh) apply();
     history.replaceState(null, '', location.pathname + location.search);
     document.dispatchEvent(new CustomEvent('spaces:focus', { detail: '' }));
   }
@@ -297,6 +362,8 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     const target = e.target as HTMLElement;
     const tag = target.closest<HTMLElement>('.tag[data-token]');
     if (tag) { toggleToken(tag.dataset.token!); return; }
+    const ex = target.closest<HTMLElement>('.example-button');
+    if (ex) { q.value = ex.dataset.example!; apply(); q.focus(); return; }
     const pill = target.closest<HTMLElement>('.pill');
     if (pill) { removeToken(pill.dataset.remove!); return; }
     if (target.closest('a')) return;
@@ -306,7 +373,7 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
       if (target.closest('.card-toggle, .more')) closeCard(card);
       return;
     }
-    openCard(card.dataset.slug!, false);
+    openCard(card.dataset.slug!);
     history.replaceState(null, '', location.pathname + location.search + `#${card.dataset.slug}`);
   });
 
