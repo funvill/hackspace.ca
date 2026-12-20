@@ -6,8 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "316 W 5th Ave, Vancouver, BC V5Y 3K4"
-geo: { lat: 49.2827, lng: -123.1207 }
-geo_precision: "city"
+geo: { lat: 49.26648, lng: -123.11103 }
+geo_precision: "address"
 website: "https://thebeaumontstudios.com/"
 socials:
   instagram: "https://www.instagram.com/thebeaumontstudios"

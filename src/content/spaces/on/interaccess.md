@@ -5,8 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "32 Lisgar St, Toronto, ON"
-geo: { lat: 43.6532, lng: -79.3832 }
-geo_precision: "city"
+geo: { lat: 43.64203, lng: -79.42337 }
+geo_precision: "address"
 website: "https://www.interaccess.org/"
 socials:
   instagram: "https://www.instagram.com/interaccessto/"

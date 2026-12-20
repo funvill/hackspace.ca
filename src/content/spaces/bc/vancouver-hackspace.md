@@ -5,6 +5,8 @@ status: "active"
 province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
+geo: { lat: 49.26087, lng: -123.11395 }
+geo_precision: "city"
 tags: ["avoid"]
 warning:
   label: "Alternatives to the Vancouver HackSpace"

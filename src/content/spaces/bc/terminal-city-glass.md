@@ -6,8 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "1191 Parker St, Vancouver, BC V6A 2H3"
-geo: { lat: 49.2827, lng: -123.1207 }
-geo_precision: "city"
+geo: { lat: 49.27598, lng: -123.0792 }
+geo_precision: "address"
 website: "https://terminalcityglass.com/"
 socials:
   instagram: "https://www.instagram.com/terminalcityglass"

@@ -5,6 +5,8 @@ status: "active"
 province: "SK"
 city: "Saskatoon"
 address: "424 20th St W, Saskatoon, SK"
+geo: { lat: 52.12643, lng: -106.67594 }
+geo_precision: "address"
 website: "https://www.pavedarts.ca/"
 socials:
   instagram: "https://www.instagram.com/pavedarts/"

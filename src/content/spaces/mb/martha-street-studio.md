@@ -5,6 +5,8 @@ status: "unverified"
 province: "MB"
 city: "Winnipeg"
 address: "11 Martha St, Winnipeg, MB R3B 1A2"
+geo: { lat: 49.90035, lng: -97.13521 }
+geo_precision: "address"
 website: "https://www.printmakers.mb.ca/"
 access: ["classes", "membership"]
 equipment: ["printmaking"]

@@ -5,6 +5,8 @@ status: "active"
 province: "AB"
 city: "Edmonton"
 address: "10572 115 St NW, Edmonton, AB T5H 3K6"
+geo: { lat: 53.55276, lng: -113.51947 }
+geo_precision: "address"
 website: "https://snapartists.com/"
 socials:
   instagram: "https://www.instagram.com/snapgallery"

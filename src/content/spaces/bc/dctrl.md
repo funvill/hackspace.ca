@@ -6,8 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "328 W Hastings St, Vancouver, BC"
-geo: { lat: 49.2827, lng: -123.1207 }
-geo_precision: "city"
+geo: { lat: 49.28294, lng: -123.11078 }
+geo_precision: "address"
 website: "https://dctrl.wtf/"
 socials:
   x: "https://x.com/dctrlvan"

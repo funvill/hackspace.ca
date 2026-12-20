@@ -5,6 +5,8 @@ status: "active"
 province: "ON"
 city: "Toronto"
 address: "401 Richmond St W, Suite 120, Toronto, ON M5V 3A8"
+geo: { lat: 43.65348, lng: -79.38393 }
+geo_precision: "city"
 website: "https://www.gallery44.org/"
 socials:
   instagram: "https://www.instagram.com/g44photo"

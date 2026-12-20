@@ -7,8 +7,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "272 E 1st Ave, Vancouver, BC"
-geo: { lat: 49.2827, lng: -123.1207 }
-geo_precision: "city"
+geo: { lat: 49.2702, lng: -123.10336 }
+geo_precision: "address"
 website: "https://www.zenmakerlab.com/"
 socials:
   x: "https://x.com/zenmakerlab"

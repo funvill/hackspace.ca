@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "4397 W 2nd Ave, Vancouver, BC"
+geo: { lat: 49.27152, lng: -123.20516 }
+geo_precision: "address"
 website: "https://vancouver.ca/parks-recreation-culture/west-point-grey-community-centre.aspx"
 access: ["classes", "membership"]
 equipment: ["ceramics"]

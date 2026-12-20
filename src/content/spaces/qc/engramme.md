@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Québec"
 address: "501 rue Saint-Vallier Est, Québec, QC"
+geo: { lat: 46.81204, lng: -71.22325 }
+geo_precision: "address"
 website: "http://www.engramme.ca/"
 socials:
   facebook: "http://www.facebook.com/GalerieAteliersEngramme"

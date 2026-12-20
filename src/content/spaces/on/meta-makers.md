@@ -5,8 +5,8 @@ status: "active"
 province: "ON"
 city: "Windsor"
 address: "628 Monmouth Rd, Windsor, ON N8Y 3L1"
-geo: { lat: 42.3149, lng: -83.0364 }
-geo_precision: "city"
+geo: { lat: 42.3233, lng: -83.00917 }
+geo_precision: "address"
 website: "https://metamakers.org/"
 access: ["membership", "classes"]
 cost: "paid"

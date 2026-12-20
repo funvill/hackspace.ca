@@ -7,8 +7,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "281 Industrial Ave, Vancouver, BC"
-geo: { lat: 49.2827, lng: -123.1207 }
-geo_precision: "city"
+geo: { lat: 49.27044, lng: -123.09908 }
+geo_precision: "address"
 website: "https://www.artsfactorysociety.ca/"
 socials:
   instagram: "https://www.instagram.com/artsfactoryvan/"

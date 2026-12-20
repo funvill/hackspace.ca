@@ -5,6 +5,8 @@ status: "active"
 province: "AB"
 city: "Edmonton"
 address: "3rd Floor, 10215 112 St NW, Edmonton, AB T5K 1M7"
+geo: { lat: 53.54621, lng: -113.49124 }
+geo_precision: "city"
 website: "https://harcourthouse.ab.ca/"
 socials:
   instagram: "https://www.instagram.com/harcourt_house/"

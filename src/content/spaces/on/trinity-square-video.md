@@ -5,6 +5,8 @@ status: "active"
 province: "ON"
 city: "Toronto"
 address: "401 Richmond St W, Suite 121, Toronto, ON"
+geo: { lat: 43.65348, lng: -79.38393 }
+geo_precision: "city"
 website: "https://trinitysquarevideo.com/"
 socials:
   instagram: "https://www.instagram.com/trinitysquare/"

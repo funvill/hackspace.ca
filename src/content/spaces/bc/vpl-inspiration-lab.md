@@ -6,8 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "350 W Georgia St, Vancouver, BC"
-geo: { lat: 49.2827, lng: -123.1207 }
-geo_precision: "city"
+geo: { lat: 49.27966, lng: -123.11561 }
+geo_precision: "address"
 website: "https://www.vpl.ca/facilities/inspiration-labs"
 access: ["public-drop-in"]
 cost: "free"

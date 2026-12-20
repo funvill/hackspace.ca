@@ -5,8 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Edmonton"
 address: "15923 114 Ave NW, Edmonton, AB T5M 2Z3"
-geo: { lat: 53.5461, lng: -113.4938 }
-geo_precision: "city"
+geo: { lat: 53.56292, lng: -113.59633 }
+geo_precision: "address"
 website: "https://ents.ca/"
 socials:
   instagram: "https://www.instagram.com/yeg.makerspace"

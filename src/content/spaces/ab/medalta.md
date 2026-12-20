@@ -5,6 +5,8 @@ status: "active"
 province: "AB"
 city: "Medicine Hat"
 address: "713 Medalta Ave SE, Medicine Hat, AB T1A 3K9"
+geo: { lat: 50.03266, lng: -110.651 }
+geo_precision: "address"
 website: "https://medalta.org/"
 socials:
   instagram: "https://www.instagram.com/medalta/"

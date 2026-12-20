@@ -6,6 +6,8 @@ province: "BC"
 city: "Burnaby"
 region: "Metro Vancouver"
 address: "6450 Deer Lake Ave, Burnaby, BC V5G 2J3"
+geo: { lat: 49.24055, lng: -122.96969 }
+geo_precision: "address"
 website: "https://www.burnaby.ca/recreation-and-arts/arts-and-culture-facilities/shadbolt-centre-for-the-arts"
 socials:
   instagram: "https://www.instagram.com/shadbolt_centre/"

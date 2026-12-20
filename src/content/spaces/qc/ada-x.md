@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "4001 rue Berri, Montréal, QC"
+geo: { lat: 45.5216, lng: -73.57416 }
+geo_precision: "address"
 website: "https://www.ada-x.org/"
 access: ["membership"]
 equipment: ["computers", "media-studio"]

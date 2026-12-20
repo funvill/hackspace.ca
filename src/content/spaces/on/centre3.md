@@ -6,6 +6,8 @@ status_note: "Centre[3] has announced a rebrand as Centre[4]Arts."
 province: "ON"
 city: "Hamilton"
 address: "173 James St N, Hamilton, ON L8R 2K9"
+geo: { lat: 43.26122, lng: -79.86742 }
+geo_precision: "address"
 website: "https://centre3.com/"
 socials:
   instagram: "https://www.instagram.com/centre3_"

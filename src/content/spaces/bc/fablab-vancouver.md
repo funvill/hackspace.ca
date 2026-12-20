@@ -7,8 +7,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "260 E 5th Ave, Vancouver, BC V5T 1H3"
-geo: { lat: 49.2827, lng: -123.1207 }
-geo_precision: "city"
+geo: { lat: 49.26616, lng: -123.09949 }
+geo_precision: "address"
 website: "https://www.fablabvan.ca/"
 access: ["membership"]
 open_night: "Open Wednesday to Sunday, 1pm to 9pm"

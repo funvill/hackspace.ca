@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "1555 Duranleau St, Vancouver, BC V6H 3S3"
+geo: { lat: 49.27139, lng: -123.13584 }
+geo_precision: "address"
 website: "https://www.malaspinaprintmakers.com/"
 socials:
   instagram: "https://www.instagram.com/malaspinaprintmakers"

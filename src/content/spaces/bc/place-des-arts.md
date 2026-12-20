@@ -6,6 +6,8 @@ province: "BC"
 city: "Coquitlam"
 region: "Metro Vancouver"
 address: "1120 Brunette Ave, Coquitlam, BC V3K 1G2"
+geo: { lat: 49.23877, lng: -122.86089 }
+geo_precision: "address"
 website: "https://placedesarts.ca/"
 socials:
   instagram: "https://www.instagram.com/pdacoquitlam/"

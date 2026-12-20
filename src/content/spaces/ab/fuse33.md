@@ -5,8 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Calgary"
 address: "1720 Radisson Dr SE, Calgary, AB T2A 1Z8"
-geo: { lat: 51.0447, lng: -114.0719 }
-geo_precision: "city"
+geo: { lat: 51.03852, lng: -113.98596 }
+geo_precision: "address"
 website: "https://www.fuse33.com/"
 socials:
   instagram: "https://www.instagram.com/fuse33calgary/"

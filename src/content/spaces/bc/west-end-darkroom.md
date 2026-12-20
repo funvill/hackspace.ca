@@ -6,8 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "870 Denman St, Vancouver, BC (West End Community Centre)"
-geo: { lat: 49.2827, lng: -123.1207 }
-geo_precision: "city"
+geo: { lat: 49.2902, lng: -123.13625 }
+geo_precision: "address"
 website: "https://westenddarkroom.ca/"
 access: ["membership"]
 equipment: ["darkroom"]

@@ -5,8 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Guelph"
 address: "700 York Rd, Guelph, ON"
-geo: { lat: 43.5448, lng: -80.2482 }
-geo_precision: "city"
+geo: { lat: 43.55668, lng: -80.2185 }
+geo_precision: "address"
 website: "https://diyode.com/blog/"
 socials:
   instagram: "https://www.instagram.com/diyodecommunityworkshop/"

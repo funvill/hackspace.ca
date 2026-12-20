@@ -5,6 +5,8 @@ status: "unverified"
 province: "MB"
 city: "Winnipeg"
 address: "221-100 Arthur St, Winnipeg, MB R3B 1H3"
+geo: { lat: 49.89768, lng: -97.14075 }
+geo_precision: "address"
 website: "https://videopool.org/"
 access: ["membership", "classes"]
 equipment: ["media-studio", "electronics"]

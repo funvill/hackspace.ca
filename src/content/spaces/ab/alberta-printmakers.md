@@ -5,6 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Calgary"
 address: "460 42 Ave SE, Calgary, AB T2G 1Y5"
+geo: { lat: 51.01593, lng: -114.05371 }
+geo_precision: "address"
 website: "https://albertaprintmakers.com/"
 access: ["membership", "classes"]
 equipment: ["printmaking"]

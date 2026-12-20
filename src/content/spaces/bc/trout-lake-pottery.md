@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "3360 Victoria Dr, Vancouver, BC"
+geo: { lat: 49.25486, lng: -123.06521 }
+geo_precision: "address"
 website: "https://vancouver.ca/parks-recreation-culture/trout-lake-community-centre.aspx"
 access: ["classes", "public-drop-in"]
 equipment: ["ceramics"]

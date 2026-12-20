@@ -5,6 +5,8 @@ status: "active"
 province: "ON"
 city: "Ottawa"
 address: "35 George St, Ottawa, ON"
+geo: { lat: 45.42703, lng: -75.6931 }
+geo_precision: "address"
 website: "https://www.artottawa.ca/"
 socials:
   instagram: "https://www.instagram.com/artottawa"

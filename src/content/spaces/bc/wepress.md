@@ -7,8 +7,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "185 E Hastings St, Vancouver, BC V6A 1N5"
-geo: { lat: 49.2827, lng: -123.1207 }
-geo_precision: "city"
+geo: { lat: 49.28152, lng: -123.10033 }
+geo_precision: "address"
 website: "https://www.wepress.ca/"
 socials:
   instagram: "https://www.instagram.com/wepressvancouver"
