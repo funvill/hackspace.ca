@@ -1,0 +1,83 @@
+name: Add a space
+description: Suggest a hackerspace, makerspace, fab lab, tool library or other creative space in Canada.
+title: "Add: "
+labels: ["new-space"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! A moderator will review this and add it to the directory. Everything you submit is released under CC0 so anyone can reuse it.
+  - type: input
+    id: name
+    attributes: { label: Name of the space }
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of space
+      multiple: true
+      options: [Hackerspace, Makerspace, Fab lab, Library makerspace, Campus makerspace, Tool library, Repair café, Community wood or metal shop, Artist studios, Darkroom, Glass studio, Ceramics studio, Print shop, Textile studio, Bike co-op, Media and sound lab, Community bio lab, Art and technology centre]
+    validations: { required: true }
+  - type: dropdown
+    id: province
+    attributes:
+      label: Province or territory
+      options: [British Columbia, Alberta, Saskatchewan, Manitoba, Ontario, Quebec, New Brunswick, Nova Scotia, Prince Edward Island, Newfoundland and Labrador, Yukon, Northwest Territories, Nunavut]
+    validations: { required: true }
+  - type: input
+    id: city
+    attributes: { label: City or town }
+    validations: { required: true }
+  - type: input
+    id: address
+    attributes: { label: Street address, description: Leave blank if the space has no public address. }
+  - type: input
+    id: website
+    attributes: { label: Website }
+  - type: textarea
+    id: socials
+    attributes: { label: Social links, description: "One per line: Instagram, Facebook, Discord, Mastodon, Bluesky, YouTube, Meetup..." }
+  - type: textarea
+    id: description
+    attributes: { label: Short description, description: "Two or three sentences in your own words: what people can make there and who can use it." }
+    validations: { required: true }
+  - type: input
+    id: visit
+    attributes: { label: How to visit, description: "e.g. Open night Tuesdays 7pm, or drop-in hours." }
+  - type: checkboxes
+    id: access
+    attributes:
+      label: Access
+      options:
+        - label: Public drop-in
+        - label: Public open night
+        - label: Membership
+        - label: Classes and workshops
+        - label: Students only
+        - label: By appointment
+  - type: checkboxes
+    id: equipment
+    attributes:
+      label: Equipment
+      options:
+        - label: 3D printers
+        - label: Laser cutter
+        - label: CNC router
+        - label: Wood shop
+        - label: Metal shop
+        - label: Welding
+        - label: Electronics
+        - label: Sewing and textiles
+        - label: Ceramics and kilns
+        - label: Glass
+        - label: Darkroom
+        - label: Printmaking
+        - label: Audio and video studio
+        - label: Computers
+        - label: Tool lending
+  - type: dropdown
+    id: relationship
+    attributes:
+      label: Are you part of this space?
+      options: ["Yes, I run or organize it", "I'm a member", "No, I just know about it"]
+    validations: { required: true }

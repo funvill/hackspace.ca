@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import { execSync } from 'node:child_process';
+import pkg from '../../package.json';
+interface Props { title?: string; description?: string }
+const {
+  title,
+  description = 'A directory of hackerspaces, makerspaces, fab labs, tool libraries and other creative spaces across Canada.',
+} = Astro.props;
+const fullTitle = title ? `${title} | Hackspace.ca` : 'Hackspace.ca: creative spaces across Canada';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Shown in the footer: package.json version, the commit it was built from,
+// and the build date. GitHub Actions sets GITHUB_SHA; locally we ask git.
+let commit = process.env.GITHUB_SHA ?? '';
+if (!commit) {
+  try { commit = execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch {}
+}
+const shortCommit = commit.slice(0, 7);
+const built = new Date().toISOString().slice(0, 10);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/icon.png', Astro.site)} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/">Hackspace.ca</a>
+      <nav aria-label="Main">
+        <a href="/">Directory</a>
+        <a href="/resources/">Resources</a>
+        <a href="/about/">About</a>
+        <a class="button" href="/add/">Add a space</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>Listings are <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>: use them for anything. Edits are reviewed by a person before they go live.</p>
+      <p>
+        <a href="https://github.com/funvill/hackspace.ca">Source on GitHub</a> ·
+        <a href="/spaces.json">Data as JSON</a> ·
+        <a href="https://blog.abluestar.com/">A Blue Star</a>
+      </p>
+      <p class="version">
+        <a href={`https://github.com/funvill/hackspace.ca/releases/tag/v${pkg.version}`}>Version {pkg.version}</a>
+        {shortCommit && <> (<a href={`https://github.com/funvill/hackspace.ca/commit/${commit}`}><code>{shortCommit}</code></a>)</>}{" "}
+        · built {built}
+      </p>
+    </footer>
+  </body>
+</html>

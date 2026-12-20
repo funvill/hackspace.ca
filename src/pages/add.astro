@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+const repo = 'https://github.com/funvill/hackspace.ca';
+---
+<Base title="Add or update a space">
+  <h1>Add or update a space</h1>
+  <p class="lead">Listings are free. A person reviews every submission before it appears, usually within a few days.</p>
+  <div class="actions">
+    <a class="button" href={`${repo}/issues/new?template=add-space.yml`}>Add a space</a>
+    <a class="button" href={`${repo}/issues/new?template=update-space.yml`}>Update a listing</a>
+    <a class="button" href={`${repo}/issues/new?template=claim-space.yml`}>Claim your space</a>
+  </div>
+  <h2>What belongs here</h2>
+  <p>A physical place in Canada where the public or members can make, fix or create things with shared tools, space or knowledge. Shops that only sell things, and one-off events, don't belong.</p>
+  <h2>Prefer a pull request?</h2>
+  <p>Copy any file in <code>src/content/spaces/</code>, fill in the front matter, and open a pull request. The build checks every field, so mistakes show up before anything goes live. See the <a href={`${repo}#readme`}>README</a> for the full list of fields.</p>
+  <p class="meta">Submissions are released under CC0 so anyone can reuse the directory.</p>
+</Base>

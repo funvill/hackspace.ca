@@ -1,0 +1,99 @@
+---
+import { render } from 'astro:content';
+import { ACCESS, COST, EQUIPMENT, KINDS, PROVINCES, STATUSES } from '../lib/taxonomy';
+import { editUrl, faviconUrl, formatDate, googleMapsUrl, reportUrl, spaceHue, spaceSlug, type Space } from '../lib/spaces';
+import { aliasKeys, spaceTags } from '../lib/tags';
+import Socials from './Socials.astro';
+import Tag from './Tag.astro';
+
+interface Props { space: Space }
+const { space } = Astro.props;
+const d = space.data;
+const slug = spaceSlug(space);
+const { Content } = await render(space);
+const place = [d.city, PROVINCES[d.province]].filter(Boolean).join(', ');
+const tags = spaceTags(space);
+// Shown on the closed card: kinds and the place. The rest show when it opens.
+const shortTags = tags.filter((t) => t.ns === 'kind' || (t.ns === 'location' && t.label !== d.region));
+const moreTags = tags.filter((t) => !shortTags.includes(t));
+const favicon = faviconUrl(space);
+const searchText = [d.name, d.city, d.region, PROVINCES[d.province], space.body, ...d.kinds.map((k) => KINDS[k]),
+  ...d.equipment.map((e) => EQUIPMENT[e]), ...d.tags].filter(Boolean).join(' ').toLowerCase();
+const maps = googleMapsUrl(space);
+const warn = d.warning;
+---
+<li
+  class:list={['card', { 'card-warning': warn }]}
+  id={slug}
+  style={`--hue: ${spaceHue(space)}`}
+  data-slug={slug}
+  data-name={d.name.toLowerCase()}
+  data-location={`${PROVINCES[d.province]}|${d.city ?? ''}`.toLowerCase()}
+  data-kind={KINDS[d.kinds[0]].toLowerCase()}
+  data-province-name={PROVINCES[d.province]}
+  data-kind-label={KINDS[d.kinds[0]]}
+  data-status={d.status}
+  data-verified={d.last_verified?.toISOString() ?? ''}
+  data-added={d.added.toISOString()}
+  data-tags={[...tags.map((t) => t.key), ...aliasKeys(space)].join(' ')}
+  data-search={searchText}
+>
+  <button class="card-toggle" type="button" aria-expanded="false" aria-controls={`${slug}-details`}>
+    {warn
+      ? <svg class="card-icon card-poison" viewBox="0 0 64 64" role="img" aria-label="Toxic warning">
+          <polygon points="20,2 44,2 62,20 62,44 44,62 20,62 2,44 2,20" fill="#1f2328" />
+          <polygon points="21.5,6 42.5,6 58,21.5 58,42.5 42.5,58 21.5,58 6,42.5 6,21.5" fill="#f5b700" />
+          <path d="M32 13c-9 0-15 6.5-15 15 0 5.5 2.6 10 6.5 12.5L26 47h12l2.5-6.5C44.4 38 47 33.5 47 28c0-8.5-6-15-15-15Z" fill="#1f2328" />
+          <circle cx="25" cy="27" r="4.5" fill="#f5b700" />
+          <circle cx="39" cy="27" r="4.5" fill="#f5b700" />
+          <rect x="26" y="45" width="12" height="9" rx="2" fill="#1f2328" />
+          <path d="M27 48h10M27 51h10" stroke="#f5b700" stroke-width="1.3" />
+          <path d="M22 41l-6 4M42 41l6 4" stroke="#1f2328" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      : favicon
+      ? <img class="card-icon" src={favicon} alt="" width="32" height="32" loading="lazy" />
+      : <span class="card-icon card-letter" aria-hidden="true">{d.name.replace(/^the\s+/i, '')[0]}</span>}
+    <span class="card-heading">
+      <span class="card-title">{d.name}</span>
+      <span class="card-place">
+        {place}
+        {(d.status === 'paused' || d.status === 'closed') && <span class={`status status-${d.status}`}>{STATUSES[d.status]}</span>}
+      </span>
+    </span>
+  </button>
+  <p class="tags">{shortTags.map((t) => <Tag tag={t} />)}</p>
+  <div class="card-description"><Content /></div>
+
+  <div class="card-details" id={`${slug}-details`} hidden>
+    {d.status_note && <p class="status-note">{d.status_note}</p>}
+    {moreTags.length > 0 && <p class="tags">{moreTags.map((t) => <Tag tag={t} />)}</p>}
+    <div class="details-body">
+    {d.geo && d.geo_precision === 'address' && (
+      <div class="card-minimap" data-lat={d.geo.lat} data-lng={d.geo.lng} data-name={d.name} role="img" aria-label={`Map showing ${d.name}`}></div>
+    )}
+    <dl class="facts">
+      {d.address && (<><dt>Address</dt><dd><a href={maps} rel="noopener">{d.address}</a></dd></>)}
+      {d.open_night && (<><dt>Visit</dt><dd>{d.open_night}</dd></>)}
+      {d.access.length > 0 && (<><dt>Access</dt><dd>{d.access.map((a) => ACCESS[a]).join(', ')}</dd></>)}
+      {d.cost && (<><dt>Cost</dt><dd>{COST[d.cost]}</dd></>)}
+      {d.equipment.length > 0 && (<><dt>Equipment</dt><dd>{d.equipment.map((e) => EQUIPMENT[e]).join(', ')}</dd></>)}
+      {d.languages.includes('fr') && (<><dt>Languages</dt><dd>{d.languages.map((l) => (l === 'fr' ? 'French' : 'English')).join(', ')}</dd></>)}
+      {d.founded && (<><dt>Founded</dt><dd>{d.founded}</dd></>)}
+      {!warn && (<><dt>Last verified</dt><dd>{formatDate(d.last_verified) ?? 'Not yet verified'}</dd></>)}
+      {d.sources.length > 0 && (<><dt>Sources</dt><dd>{d.sources.map((s, i) => <>{i > 0 && ', '}<a href={s}>{new URL(s).hostname}</a></>)}</dd></>)}
+    </dl>
+    </div>
+    <p class="card-actions">
+      <a href={`#${slug}`} class="permalink">Link to this space</a>
+      <a href={reportUrl(space)}>Report a change</a>
+      <a href={editUrl(space)}>Edit on GitHub</a>
+    </p>
+  </div>
+
+  <div class="card-footer">
+    {warn
+      ? <a class="warning-link" href={warn.url}>{warn.label}</a>
+      : <Socials website={d.website} socials={d.socials} maps={maps} mapsTitle={d.address ? `Open ${d.address} in Google Maps` : `Find ${d.name} in Google Maps`} />}
+    <span class="more" aria-hidden="true"></span>
+  </div>
+</li>

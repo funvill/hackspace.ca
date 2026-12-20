@@ -1,0 +1,22 @@
+name: Suggest a resource
+description: A guide, template, grant or network that helps people run or visit creative spaces.
+title: "Resource: "
+labels: ["resource"]
+body:
+  - type: input
+    id: title
+    attributes: { label: Title }
+    validations: { required: true }
+  - type: input
+    id: url
+    attributes: { label: Link }
+    validations: { required: true }
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options: [Starting a space, Money and grants, Safety and insurance, Running a space, Networks and directories, Visiting a space, Learning]
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why it's useful }
