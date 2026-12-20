@@ -27,6 +27,14 @@ const OSM_FILTERS = [
   ['studio', 'nwr["amenity"="studio"]["studio"!~"radio|television|audio|recording"]'],
 ];
 
+// Public Overpass servers; if one can't be reached, the next is tried.
+const OVERPASS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+];
+
 async function osm() {
   // One query per filter: a single query for all of Canada times out.
   // Canada's boundary relation is 1428125; areas add 3600000000.
@@ -34,9 +42,10 @@ async function osm() {
   for (const [kind, filter] of OSM_FILTERS) {
     const query = `[out:json][timeout:180];area(id:3601428125)->.ca;${filter}(area.ca);out center tags;`;
     let elements;
-    for (let attempt = 1; attempt <= 3 && !elements; attempt++) {
+    for (let attempt = 1; attempt <= OVERPASS.length && !elements; attempt++) {
+      const server = OVERPASS[attempt - 1];
       try {
-        const res = await fetch('https://overpass-api.de/api/interpreter', {
+        const res = await fetch(server, {
           method: 'POST',
           headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
           body: 'data=' + encodeURIComponent(query),
@@ -45,8 +54,8 @@ async function osm() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         ({ elements } = await res.json());
       } catch (e) {
-        console.warn(`  osm ${kind}: attempt ${attempt} failed (${e.cause?.code ?? e.message})`);
-        await new Promise((r) => setTimeout(r, 10_000 * attempt));
+        console.warn(`  osm ${kind}: ${new URL(server).host} failed (${e.cause?.code ?? e.message})`);
+        await new Promise((r) => setTimeout(r, 3_000));
       }
     }
     if (!elements) continue;
