@@ -1,0 +1,55 @@
+---
+// A page listing the spaces in one province or city. These pages are mostly
+// for search engines: people searching "makerspace Kelowna" land here, then
+// carry on to the map.
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import { KINDS, PROVINCES, STATUSES } from '../lib/taxonomy';
+import { camel } from '../lib/tags';
+import { breadcrumbLd, clip, itemListLd, kindSummary, provincePath, spacePagePath, type Area } from '../lib/seo';
+
+interface Props { area: Area; cities?: Area[] }
+const { area, cities = [] } = Astro.props;
+const active = area.spaces.filter((s) => s.data.status !== 'closed');
+const closed = area.spaces.filter((s) => s.data.status === 'closed');
+const crumbs = [
+  { name: 'Canada', path: '/' },
+  { name: PROVINCES[area.province], path: provincePath(area.province) },
+  ...(area.city ? [{ name: area.city, path: area.path }] : []),
+];
+const where = area.city ? `${area.city}, ${PROVINCES[area.province]}` : PROVINCES[area.province];
+const title = `Makerspaces and hackerspaces in ${area.fullName}`;
+const n = active.length === 1 ? '1 creative space' : `${active.length} creative spaces`;
+const description = clip(`${n} in ${where}: ${kindSummary(active, 3)}${new Set(active.map((s) => s.data.kinds[0])).size > 3 ? ' and more' : ''}. Addresses, equipment and how to visit.`);
+const mapQuery = `location:${camel(area.city ?? PROVINCES[area.province])}`;
+const entries = await Promise.all(area.spaces.map(async (s) => ({ s, Content: (await render(s)).Content })));
+---
+<Base title={title} description={description} ld={[breadcrumbLd(crumbs), itemListLd(title, area.spaces)]}>
+  <Breadcrumbs items={crumbs} />
+  <h1>Makerspaces and creative spaces in {where}</h1>
+  <p class="lead">
+    {active.length} {active.length === 1 ? 'place' : 'places'} in {where} where people make things together: {kindSummary(active)}.{' '}
+    <a href={`/?q=${encodeURIComponent(mapQuery)}`}>See them on the map</a>.
+  </p>
+
+  {cities.length > 0 && (
+    <p class="area-cities">Cities: {cities.map((c, i) => <>{i > 0 && ' · '}<a href={c.path}>{c.name}</a> ({c.spaces.length})</>)}</p>
+  )}
+
+  <ul class="area-list">
+    {entries.map(({ s, Content }) => (
+      <li class={s.data.status === 'closed' ? 'closed' : undefined}>
+        <h2><a href={spacePagePath(s)}>{s.data.name}</a></h2>
+        <p class="area-meta">
+          {[s.data.kinds.map((k) => KINDS[k]).join(', '), s.data.city].filter(Boolean).join(' · ')}
+          {s.data.status !== 'active' && s.data.status !== 'unverified' && <> · <strong>{STATUSES[s.data.status]}</strong></>}
+        </p>
+        <div class="area-description"><Content /></div>
+        {s.data.address && <p class="area-address">{s.data.address}</p>}
+      </li>
+    ))}
+  </ul>
+  {closed.length > 0 && <p class="hint">Closed spaces stay listed so their history isn't lost.</p>}
+  <p>Missing a space in {where}? <a href="/add/">Add it</a>.</p>
+</Base>

@@ -5,6 +5,7 @@ import SpaceMap from '../components/SpaceMap.astro';
 import Tag from '../components/Tag.astro';
 import { getSpaces } from '../lib/spaces';
 import { NAMESPACES, spaceTags, type Tag as TagT } from '../lib/tags';
+import { SITE, cityAreas, provinceAreas } from '../lib/seo';
 
 const spaces = await getSpaces();
 
@@ -37,9 +38,24 @@ const EXAMPLES = [
   ['location:Toronto kind:Hackerspace', 'both must match'],
   ['location:Quebec -kind:LibraryMakerspace', 'leave a kind out'],
 ];
+const provinces = provinceAreas(spaces);
+const cities = cityAreas(spaces);
+const description = `Find hackerspaces, makerspaces, fab labs, tool libraries, bike co-ops and studios near you: a free, community-edited map of ${spaces.length} creative spaces across Canada.`;
+// The listings are an open dataset, which Google Dataset Search picks up.
+const datasetLd = {
+  '@type': 'Dataset',
+  name: 'Creative spaces in Canada',
+  description: 'Hackerspaces, makerspaces, fab labs, tool libraries, repair cafés, community shops and artist studios across Canada, with addresses, coordinates, equipment and access.',
+  url: `${SITE}/`,
+  license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  isAccessibleForFree: true,
+  creator: { '@type': 'Organization', name: 'Hackspace.ca', url: `${SITE}/` },
+  spatialCoverage: { '@type': 'Place', name: 'Canada' },
+  distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE}/spaces.json` },
+};
 const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token: `${tag.ns}:${tag.value}`, label: tag.label, n }));
 ---
-<Base>
+<Base description={description} ld={[datasetLd]}>
   <h1>Creative spaces across Canada</h1>
   <p class="lead">
     Hackerspaces, makerspaces, fab labs, tool libraries, studios and other places where people make things together.
@@ -98,11 +114,18 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     <label class="check"><input type="checkbox" id="inactive" /> Show closed and paused spaces</label>
   </section>
 
+  <h2 class="visually-hidden">Spaces</h2>
   <p class="count" id="count" aria-live="polite">{spaces.length} spaces</p>
   <ul class="cards" id="cards">
     {spaces.map((space) => <SpaceCard space={space} />)}
   </ul>
   <p class="empty" id="empty" hidden>No spaces match. Try removing a tag or <a href="/add/">add one we're missing</a>.</p>
+
+  <nav class="areas" aria-label="Browse by place">
+    <h2>Browse by place</h2>
+    <p>{provinces.map((a, i) => <>{i > 0 && ' · '}<a href={a.path}>{a.name}</a> ({a.spaces.length})</>)}</p>
+    <p>{cities.map((a, i) => <>{i > 0 && ' · '}<a href={a.path}>{a.name}</a> ({a.spaces.length})</>)}</p>
+  </nav>
 
   <script type="application/json" id="tag-data" set:html={JSON.stringify(tagData)} />
 </Base>

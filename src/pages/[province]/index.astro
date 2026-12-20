@@ -1,0 +1,16 @@
+---
+import AreaPage from '../../components/AreaPage.astro';
+import { getSpaces } from '../../lib/spaces';
+import { cityAreas, provinceAreas, type Area } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const spaces = await getSpaces();
+  const cities = cityAreas(spaces);
+  return provinceAreas(spaces).map((area) => ({
+    params: { province: area.province.toLowerCase() },
+    props: { area, cities: cities.filter((c) => c.province === area.province) },
+  }));
+}
+interface Props { area: Area; cities: Area[] }
+---
+<AreaPage area={Astro.props.area} cities={Astro.props.cities} />
