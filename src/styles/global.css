@@ -179,7 +179,8 @@ input[type="search"] { width: 100%; }
 .details-body:has(.card-minimap) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .details-body .card-minimap { order: 2; height: 16rem; border-radius: 6px; border: 1px solid hsl(var(--hue) 35% 85%); overflow: hidden; }
 @media (max-width: 720px) { .details-body:has(.card-minimap) { grid-template-columns: 1fr; } }
-.curated { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.curated { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .5rem; }
+.curated + .tag-browser { margin: 0 0 1.25rem; }
 .curated .tag { font-size: .85rem; padding: .2rem .75rem; }
 .search-icon { position: absolute; left: .75rem; top: 50%; width: 1.15rem; height: 1.15rem; transform: translateY(-50%); fill: var(--muted); pointer-events: none; }
 .search input[type="search"] { padding: .7rem .8rem .7rem 2.4rem; font-size: 1.05rem; border-radius: 999px; }

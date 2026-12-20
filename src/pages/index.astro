@@ -52,6 +52,20 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
     {curated.map(({ tag, n }) => <Tag tag={tag} count={n} />)}
   </section>
 
+  <details class="tag-browser">
+    <summary>Browse tags</summary>
+    <p class="hint">
+      Click a tag to add it. Tags of the same kind widen the list (<code>location:Alberta location:BritishColumbia</code> shows both);
+      different kinds narrow it. Put a minus in front to leave a tag out, like <code>-kind:ToolLibrary</code>.
+    </p>
+    {groups.map((g) => (
+      <div class="tag-group">
+        <h2>{g.label} <code>{g.ns}:</code></h2>
+        <div class="tag-options">{g.tags.map(({ tag, n }) => <Tag tag={tag} count={n} />)}</div>
+      </div>
+    ))}
+  </details>
+
   <section class="filters" aria-label="Search and filter spaces">
     <div class="filter-row">
       <div class="search">
@@ -81,20 +95,6 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
 
     <div class="active-tags" id="active-tags" hidden></div>
 
-    <details class="tag-browser">
-      <summary>Browse tags</summary>
-      <p class="hint">
-        Click a tag to add it. Tags of the same kind widen the list (<code>location:Alberta location:BritishColumbia</code> shows both);
-        different kinds narrow it. Put a minus in front to leave a tag out, like <code>-kind:ToolLibrary</code>.
-      </p>
-      {groups.map((g) => (
-        <div class="tag-group">
-          <h2>{g.label} <code>{g.ns}:</code></h2>
-          <div class="tag-options">{g.tags.map(({ tag, n }) => <Tag tag={tag} count={n} />)}</div>
-        </div>
-      ))}
-    </details>
-
     <label class="check"><input type="checkbox" id="inactive" /> Show closed and paused spaces</label>
   </section>
 
@@ -104,10 +104,6 @@ const tagData = [...counts.values()].map(({ tag, n }) => ({ key: tag.key, token:
   </ul>
   <p class="empty" id="empty" hidden>No spaces match. Try removing a tag or <a href="/add/">add one we're missing</a>.</p>
 
-  <p class="notice">
-    Looking for Vancouver options? This community write-up lists alternatives:
-    <a href="https://blog.abluestar.com/alternatives-to-the-vancouver-hackspace/">Alternatives to the Vancouver HackSpace</a>.
-  </p>
   <script type="application/json" id="tag-data" set:html={JSON.stringify(tagData)} />
 </Base>
 
