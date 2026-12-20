@@ -10,19 +10,16 @@
   // Vite doesn't copy MapLibre's web worker on its own; bundle it and tell MapLibre where it is.
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
   import 'maplibre-gl/dist/maplibre-gl.css';
+  import { followTheme, plainStyle, styleUrl } from '../lib/mapTheme';
 
   type Feature = GeoJSON.Feature<GeoJSON.Point, { slug: string; name: string; city: string; url: string; kinds: string; approx: boolean }>;
 
   maplibregl.setWorkerUrl(workerUrl);
 
-  // Light or dark tiles to match the page.
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  const STYLE = `https://tiles.openfreemap.org/styles/${dark ? 'dark' : 'positron'}`;
-  const BG = dark ? '#1c2128' : '#e8eef3';
   const el = document.getElementById('map')!;
   const map = new maplibregl.Map({
     container: el,
-    style: STYLE,
+    style: styleUrl(),
     center: [-96, 56],
     zoom: 2.6,
     cooperativeGestures: true,
@@ -34,8 +31,9 @@
     if (fellBack || map.isStyleLoaded()) return;
     console.warn('Map tiles unavailable, using a plain background', e.error);
     fellBack = true;
-    map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': BG } }] });
+    map.setStyle(plainStyle());
   });
+  followTheme(map, ['spaces', 'selected', 'hover']);
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false }));
   // Full screen: the page scrolls normally, so pinch and scroll only zoom
@@ -47,21 +45,21 @@
   fullscreen.on('fullscreenend', () => map.cooperativeGestures.enable());
 
   // A small map inside each opened card that has a street address.
-  const PLAIN = { version: 8 as const, sources: {}, layers: [{ id: 'bg', type: 'background' as const, paint: { 'background-color': BG } }] };
   document.addEventListener('spaces:focus', (e) => {
     const slug = (e as CustomEvent<string>).detail;
     const box = slug ? document.querySelector<HTMLElement>(`[id="${CSS.escape(slug)}"] .card-minimap`) : null;
     if (!box || box.dataset.ready) return;
     box.dataset.ready = '1';
     const center: [number, number] = [Number(box.dataset.lng), Number(box.dataset.lat)];
-    const mini = new maplibregl.Map({ container: box, style: STYLE, center, zoom: 15, cooperativeGestures: true, attributionControl: { compact: true } });
+    const mini = new maplibregl.Map({ container: box, style: styleUrl(), center, zoom: 15, cooperativeGestures: true, attributionControl: { compact: true } });
     let plain = false;
     mini.on('error', () => {
       if (plain || mini.isStyleLoaded()) return;
       plain = true;
-      mini.setStyle(PLAIN);
+      mini.setStyle(plainStyle());
     });
     mini.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+    followTheme(mini);
     new maplibregl.Marker({ color: '#f76707' }).setLngLat(center).addTo(mini);
   });
 

@@ -1,8 +1,8 @@
 // Search engine helpers: area pages (provinces and cities), plain-text
 // descriptions and schema.org JSON-LD. Everything here is worked out from the
 // space files at build time.
-import { KINDS, PROVINCES, type Province } from './taxonomy';
-import { spaceSlug, type Space } from './spaces';
+import { ACCESS, EQUIPMENT, KINDS, PROVINCES, type Province } from './taxonomy';
+import { faviconUrl, googleMapsUrl, spaceSlug, type Space } from './spaces';
 
 export const SITE = 'https://hackspace.ca';
 
@@ -104,6 +104,16 @@ export function placeLd(s: Space) {
     },
     ...(d.geo && { geo: { '@type': 'GeoCoordinates', latitude: d.geo.lat, longitude: d.geo.lng } }),
     ...(sameAs.length && { sameAs }),
+    hasMap: googleMapsUrl(s),
+    ...(faviconUrl(s) && { logo: new URL(faviconUrl(s)!, SITE).href }),
+    ...(d.access.length && { publicAccess: d.access.some((a) => a === 'public-drop-in' || a === 'open-night') }),
+    ...(d.cost && { isAccessibleForFree: d.cost === 'free' }),
+    ...((d.equipment.length || d.access.length) && {
+      amenityFeature: [
+        ...d.equipment.map((e) => ({ '@type': 'LocationFeatureSpecification', name: EQUIPMENT[e], value: true })),
+        ...d.access.map((a) => ({ '@type': 'LocationFeatureSpecification', name: ACCESS[a], value: true })),
+      ],
+    }),
     keywords: d.kinds.map((k) => KINDS[k]).join(', '),
     ...(d.status === 'closed' && { additionalProperty: { '@type': 'PropertyValue', name: 'status', value: 'Closed' } }),
   };
@@ -138,3 +148,28 @@ export const WEBSITE_LD = {
 /** Wrap one or more schema.org nodes for a <script type="application/ld+json">. */
 export const ldJson = (...nodes: object[]) =>
   JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).replace(/</g, '\\u003c');
+
+/** Straight-line distance in kilometres between two spaces, or Infinity if either has no location. */
+export function distanceKm(a: Space, b: Space) {
+  const p = a.data.geo, q = b.data.geo;
+  if (!p || !q) return Infinity;
+  const rad = Math.PI / 180;
+  const h = Math.sin(((q.lat - p.lat) * rad) / 2) ** 2 + Math.cos(p.lat * rad) * Math.cos(q.lat * rad) * Math.sin(((q.lng - p.lng) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+/** schema.org WebPage for a space's own page: what it is about and when it was last checked. */
+export function spacePageLd(s: Space) {
+  const url = new URL(spacePagePath(s), SITE).href;
+  return {
+    '@type': 'WebPage',
+    '@id': url,
+    url,
+    name: s.data.name,
+    isPartOf: { '@id': `${SITE}/#website` },
+    about: { '@id': `${url}#place` },
+    ...(s.data.last_verified && { dateModified: s.data.last_verified.toISOString().slice(0, 10) }),
+    datePublished: s.data.added.toISOString().slice(0, 10),
+    inLanguage: 'en-CA',
+  };
+}

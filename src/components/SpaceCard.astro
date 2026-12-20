@@ -3,7 +3,9 @@ import { render } from 'astro:content';
 import { ACCESS, COST, EQUIPMENT, KINDS, PROVINCES, STATUSES } from '../lib/taxonomy';
 import { editUrl, faviconUrl, formatDate, googleMapsUrl, reportUrl, spaceHue, spaceSlug, type Space } from '../lib/spaces';
 import { aliasKeys, spaceTags } from '../lib/tags';
+import LinkFacts from './LinkFacts.astro';
 import Socials from './Socials.astro';
+import { spacePagePath } from '../lib/seo';
 import Tag from './Tag.astro';
 
 interface Props { space: Space }
@@ -80,6 +82,7 @@ const warn = d.warning;
     )}
     <dl class="facts">
       {d.address && (<><dt>Address</dt><dd><a href={maps} rel="noopener">{d.address}</a></dd></>)}
+      {!warn && <LinkFacts website={d.website} socials={d.socials} />}
       {d.open_night && (<><dt>Visit</dt><dd>{d.open_night}</dd></>)}
       {d.access.length > 0 && (<><dt>Access</dt><dd>{d.access.map((a) => ACCESS[a]).join(', ')}</dd></>)}
       {d.cost && (<><dt>Cost</dt><dd>{COST[d.cost]}</dd></>)}
@@ -91,7 +94,8 @@ const warn = d.warning;
     </dl>
     </div>
     <p class="card-actions">
-      <a href={`#${slug}`} class="permalink">Link to this space</a>
+      {!warn && <a href={spacePagePath(space)} class="page-link">Open the {d.name} page</a>}
+      <a href={`#${slug}`} class="permalink">Link to this card</a>
       <a href={reportUrl(space)}>Report a change</a>
       <a href={editUrl(space)}>Edit on GitHub</a>
     </p>
@@ -101,6 +105,9 @@ const warn = d.warning;
     {warn
       ? <a class="warning-link" href={warn.url}>{warn.label}</a>
       : <Socials website={d.website} socials={d.socials} maps={maps} mapsTitle={d.address ? `Open ${d.address} in Google Maps` : `Find ${d.name} in Google Maps`} />}
-    <span class="more" aria-hidden="true"></span>
+    <span class="card-links">
+      {!warn && <a class="page-link" href={spacePagePath(space)} title={`${d.name}: full page`}>Page</a>}
+      <span class="more" aria-hidden="true"></span>
+    </span>
   </div>
 </li>

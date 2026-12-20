@@ -71,3 +71,14 @@ export const REPO = 'https://github.com/funvill/hackspace.ca';
 export const editUrl = (s: Space) => `${REPO}/edit/main/src/content/spaces/${s.id}.md`;
 export const reportUrl = (s: Space) =>
   `${REPO}/issues/new?template=update-space.yml&title=${encodeURIComponent('Update: ' + s.data.name)}&space=${encodeURIComponent(s.data.name)}`;
+
+/** A short, readable form of a link: "instagram.com/vhs" for https://www.instagram.com/vhs/?hl=en */
+export const linkLabel = (url: string) => {
+  try {
+    const u = new URL(url);
+    const text = (u.hostname.replace(/^www\./, '') + decodeURIComponent(u.pathname)).replace(/\/+$/, '');
+    return text.length > 48 ? text.slice(0, 47) + '…' : text;
+  } catch {
+    return url;
+  }
+};

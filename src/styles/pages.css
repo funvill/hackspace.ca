@@ -26,3 +26,24 @@
 .space-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: 1.5rem 0; }
 .nearby { margin-top: 2.5rem; border-top: 1px solid var(--border); }
 .nearby ul { padding-left: 1.2rem; columns: 2 16rem; }
+
+/* Space page, round 2: logo, two columns with the map, tags, nearby with distances */
+.space-page { max-width: none; }
+.space-head { display: flex; align-items: center; gap: 1rem; }
+.space-head h1 { margin: 0; }
+.space-head .lead { margin: .25rem 0 0; }
+.space-logo { flex: none; width: 3rem; height: 3rem; border-radius: 8px; object-fit: contain; background: #fff; box-shadow: 0 0 0 1px var(--border); }
+.space-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem; align-items: start; margin-top: 1rem; }
+@media (max-width: 860px) { .space-columns { grid-template-columns: 1fr; } }
+.space-columns h2 { font-size: 1.15rem; margin: 1.75rem 0 .5rem; }
+.space-description { font-size: 1.05rem; }
+.space-tags { margin: 1rem 0 0; }
+.space-tags .tag { text-decoration: none; }
+.space-page .facts { margin: .5rem 0; }
+.space-tips { padding-left: 1.2rem; margin: 0; }
+.space-tips li { margin-bottom: .35rem; }
+.space-side { position: sticky; top: 1rem; }
+.space-directions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin: .75rem 0 0; }
+.nearby .nearby-list { columns: auto; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .5rem 1.5rem; }
+.nearby-list li { display: flex; flex-direction: column; }
+.nearby-meta { font-size: .85rem; color: var(--muted); }
