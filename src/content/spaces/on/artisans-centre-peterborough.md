@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Peterborough"
 address: "360 George St N, Unit 3, Peterborough, ON K9H 7E7"
+geo: { lat: 44.3048, lng: -78.31995 }
+geo_precision: "city"
 website: "http://www.artisanscentre.ca"
 socials:
   facebook: "https://www.facebook.com/artisanscentrepeterborough"

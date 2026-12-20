@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "3939 Lawrence Ave E, Toronto, ON M1G 1R9"
+geo: { lat: 43.76411, lng: -79.20483 }
+geo_precision: "address"
 website: "http://www.scarboroughcycles.ca/lawrence-orton/"
 access: ["public-drop-in", "classes"]
 equipment: []

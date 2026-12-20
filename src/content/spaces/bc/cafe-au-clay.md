@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "1612 W 3rd Ave, Vancouver, BC V6J 1K2"
+geo: { lat: 49.26869, lng: -123.14124 }
+geo_precision: "address"
 website: "https://cafeauclay.com"
 socials:
   instagram: "https://www.instagram.com/cafeauclayvancouver/"

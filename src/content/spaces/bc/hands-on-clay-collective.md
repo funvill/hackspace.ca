@@ -4,6 +4,8 @@ kinds: ["ceramics-studio"]
 status: "unverified"
 province: "BC"
 city: "Victoria"
+geo: { lat: 48.42832, lng: -123.36495 }
+geo_precision: "city"
 website: "https://www.handsoncollective.ca/"
 socials:
   instagram: "https://instagram.com/handsonclaycollective"

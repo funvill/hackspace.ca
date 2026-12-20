@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "3013 Dundas St W, Toronto, ON"
+geo: { lat: 43.66528, lng: -79.46964 }
+geo_precision: "address"
 website: "https://clayartstudios.com/"
 socials:
   instagram: "https://www.instagram.com/clayartstudios"

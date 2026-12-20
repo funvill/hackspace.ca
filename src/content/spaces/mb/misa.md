@@ -5,6 +5,8 @@ status: "unverified"
 province: "MB"
 city: "Winnipeg"
 address: "62 Albert St, Winnipeg, MB R3B 1E9"
+geo: { lat: 49.89658, lng: -97.14055 }
+geo_precision: "address"
 website: "https://www.misaartstudio.com/"
 access: ["membership"]
 equipment: ["ceramics", "wood-shop"]

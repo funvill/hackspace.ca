@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "1288 Vernon Dr, Vancouver, BC"
+geo: { lat: 49.27328, lng: -123.07853 }
+geo_precision: "address"
 website: "https://www.claymatesceramicsstudio.com/"
 socials:
   instagram: "https://www.instagram.com/claymates.studio/"

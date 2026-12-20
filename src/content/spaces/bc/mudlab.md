@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "1772 E Hastings St, Vancouver, BC V5L 1S9"
+geo: { lat: 49.28091, lng: -123.06869 }
+geo_precision: "address"
 website: "https://www.mudlab.ca/"
 socials:
   instagram: "https://www.instagram.com/mudlab.ca"

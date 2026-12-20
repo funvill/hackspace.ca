@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "3480 rue McTavish, room B-02, Montréal, QC"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://theflat.wordpress.com/"
 socials:
   instagram: "https://www.instagram.com/theflatbikecollective/"

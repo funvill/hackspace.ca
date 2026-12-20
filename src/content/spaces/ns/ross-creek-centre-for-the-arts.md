@@ -5,6 +5,8 @@ status: "unverified"
 province: "NS"
 city: "Canning"
 address: "555 Ross Creek Rd, Kings County, NS B0P 1H0"
+geo: { lat: 45.22166, lng: -64.4379 }
+geo_precision: "address"
 website: "https://artscentre.ca/"
 socials:
   facebook: "https://www.facebook.com/artscentre.ca/"

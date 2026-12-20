@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Barnston-Ouest"
 address: "2133 chemin de Way's Mills, Barnston-Ouest, QC J0B 1C0"
+geo: { lat: 45.10265, lng: -71.9771 }
+geo_precision: "address"
 website: "https://artsrozynski.com"
 socials:
   facebook: "https://www.facebook.com/centredartrozynski"

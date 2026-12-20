@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Almonte"
 address: "341 Frank Davis St, Unit 3, Almonte, ON K0A 1A0"
+geo: { lat: 45.22605, lng: -76.19453 }
+geo_precision: "city"
 website: "https://almontepottersguild.com/"
 socials:
   facebook: "https://www.facebook.com/AlmontePottersGuild"

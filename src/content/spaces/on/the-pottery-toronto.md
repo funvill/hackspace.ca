@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "498 Runnymede Rd, Toronto, ON M6S 2Z5"
+geo: { lat: 43.65978, lng: -79.48003 }
+geo_precision: "address"
 website: "https://www.thepottery.ca/"
 socials:
   instagram: "http://instagram.com/paulthepottery"

@@ -5,6 +5,8 @@ status: "unverified"
 province: "MB"
 city: "Winnipeg"
 address: "448 Burnell St, Winnipeg, MB"
+geo: { lat: 49.89058, lng: -97.17111 }
+geo_precision: "address"
 website: "https://www.valourcc.ca/orioles-bikecage"
 socials:
   facebook: "https://www.facebook.com/OriolesBikeCage"

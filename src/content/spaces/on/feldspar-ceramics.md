@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "1390 Gerrard St E, Toronto, ON M4L 1Z4"
+geo: { lat: 43.67198, lng: -79.32383 }
+geo_precision: "address"
 website: "https://www.feldsparceramics.com"
 socials:
   instagram: "https://www.instagram.com/feldsparceramics/"

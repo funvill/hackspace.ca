@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Windsor"
 address: "862 Walker Rd, Windsor, ON N8Y 2N5"
+geo: { lat: 42.32173, lng: -83.0067 }
+geo_precision: "address"
 website: "https://bikewindsoressex.ca"
 socials:
   facebook: "https://www.facebook.com/thebikekitchen"

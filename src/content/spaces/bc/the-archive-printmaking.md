@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "841 E Hastings St, Vancouver, BC"
+geo: { lat: 49.28125, lng: -123.08627 }
+geo_precision: "address"
 website: "http://thearchiveart.com"
 socials:
   facebook: "https://www.facebook.com/thearchiveart/"

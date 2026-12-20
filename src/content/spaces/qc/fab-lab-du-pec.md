@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "4650 rue Ontario E, 2e étage, Montréal, QC H1V 1L2"
+geo: { lat: 45.50318, lng: -73.56981 }
+geo_precision: "city"
 website: "https://fablabdupec.com"
 socials:
   instagram: "https://www.instagram.com/fablabdupec"

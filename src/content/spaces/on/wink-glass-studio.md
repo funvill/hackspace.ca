@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Hamilton"
 address: "185 King William St, Hamilton, ON L8R 1A7"
+geo: { lat: 43.25582, lng: -79.86173 }
+geo_precision: "address"
 website: "https://www.winkglass.ca/"
 socials:
   instagram: "https://www.instagram.com/wink.glass.studio"

@@ -6,6 +6,8 @@ province: "BC"
 city: "Vancouver"
 region: "Metro Vancouver"
 address: "1400 Johnston St, Vancouver, BC V6H 3S1"
+geo: { lat: 49.27186, lng: -123.13493 }
+geo_precision: "address"
 website: "https://www.artsumbrella.com/granville-island/"
 socials:
   facebook: "https://www.facebook.com/artsumbrella"

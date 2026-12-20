@@ -5,6 +5,8 @@ status: "unverified"
 province: "BC"
 city: "Maple Ridge"
 region: "Metro Vancouver"
+geo: { lat: 49.21973, lng: -122.59971 }
+geo_precision: "city"
 website: "https://arts-on.org/"
 access: ["classes"]
 equipment: ["ceramics"]

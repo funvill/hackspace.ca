@@ -5,6 +5,8 @@ status: "unverified"
 province: "QC"
 city: "Montréal"
 address: "3901 rue Sainte-Catherine E, Montréal, QC H1W 2G5"
+geo: { lat: 45.63118, lng: -73.507 }
+geo_precision: "address"
 website: "https://www.argileatelier.com/"
 socials:
   facebook: "https://www.facebook.com/argileatelierhochelaga/"

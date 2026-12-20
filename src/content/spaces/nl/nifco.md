@@ -4,6 +4,8 @@ kinds: ["media-lab"]
 status: "unverified"
 province: "NL"
 city: "St. John's"
+geo: { lat: 47.56468, lng: -52.7067 }
+geo_precision: "city"
 website: "http://nifco.org/"
 access: ["membership", "classes"]
 equipment: ["media-studio"]

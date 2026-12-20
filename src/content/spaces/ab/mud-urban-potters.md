@@ -5,6 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Calgary"
 address: "4111 13A St SE, Calgary, AB"
+geo: { lat: 51.0178, lng: -114.02934 }
+geo_precision: "address"
 website: "https://www.mudpotters.ca/"
 socials:
   instagram: "https://www.instagram.com/mud.potters/"

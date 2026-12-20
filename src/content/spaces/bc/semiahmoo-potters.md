@@ -5,6 +5,8 @@ status: "unverified"
 province: "BC"
 city: "Surrey"
 region: "Metro Vancouver"
+geo: { lat: 49.1913, lng: -122.84914 }
+geo_precision: "city"
 website: "https://www.semiahmoopotters.com/"
 socials:
   facebook: "https://www.facebook.com/semiahmoopotterssociety"

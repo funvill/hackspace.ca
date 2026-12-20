@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "566 Mount Pleasant Rd, Toronto, ON"
+geo: { lat: 43.70315, lng: -79.38826 }
+geo_precision: "address"
 website: "https://creativeclaystudio.ca"
 socials:
   instagram: "https://www.instagram.com/creativeclay.studio/"

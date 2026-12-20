@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Guelph"
 address: "620 Gordon St, Guelph, ON"
+geo: { lat: 43.5285, lng: -80.22689 }
+geo_precision: "address"
 website: "https://csaonline.ca/bike-centre"
 access: ["students-only"]
 equipment: []

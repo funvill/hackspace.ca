@@ -5,6 +5,8 @@ status: "unverified"
 province: "AB"
 city: "Calgary"
 address: "Bay 3, 2501 Alyth Rd SE, Calgary, AB"
+geo: { lat: 51.04561, lng: -114.05754 }
+geo_precision: "city"
 website: "https://workshopstudios.ca/"
 socials:
   facebook: "https://www.facebook.com/workshopstudiosyyc"

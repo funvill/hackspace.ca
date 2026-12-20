@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Kitchener"
 address: "Studio 40, 141 Whitney Pl, Kitchener, ON N2G 2X8"
+geo: { lat: 43.45129, lng: -80.49278 }
+geo_precision: "city"
 website: "https://www.thecornerstudio.ca/"
 access: ["membership", "classes"]
 equipment: ["ceramics"]

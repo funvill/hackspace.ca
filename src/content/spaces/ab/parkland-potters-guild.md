@@ -6,6 +6,8 @@ status_note: "Winter 2026-27 classes were cancelled."
 province: "AB"
 city: "Stony Plain"
 address: "4912 51 Ave, Stony Plain, AB"
+geo: { lat: 53.52861, lng: -114.0056 }
+geo_precision: "address"
 website: "https://parklandpotters.com/"
 socials:
   facebook: "https://www.facebook.com/parklandpottersguildcrookedpotgallery"

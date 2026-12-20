@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "191 Guildwood Pkwy, Toronto, ON"
+geo: { lat: 43.7469, lng: -79.19372 }
+geo_precision: "address"
 website: "https://www.toronto.ca/explore-enjoy/history-art-culture/cultural-centres-galleries/clark-centre-for-the-arts/"
 access: ["classes"]
 equipment: []

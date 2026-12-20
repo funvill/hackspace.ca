@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Guelph"
 address: "226 Speedvale Ave W, Unit 2, Guelph, ON N1H 1C4"
+geo: { lat: 43.54605, lng: -80.24933 }
+geo_precision: "city"
 website: "https://thewheelworks.ca/"
 socials:
   instagram: "https://www.instagram.com/thewheelworksguelph/"

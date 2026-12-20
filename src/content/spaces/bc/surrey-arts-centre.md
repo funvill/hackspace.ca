@@ -6,6 +6,8 @@ province: "BC"
 city: "Surrey"
 region: "Metro Vancouver"
 address: "13750 88 Ave, Surrey, BC V3W 3L1"
+geo: { lat: 49.16235, lng: -122.84205 }
+geo_precision: "address"
 website: "https://www.surrey.ca/arts-culture/surrey-arts-centre"
 access: ["classes"]
 equipment: ["ceramics"]

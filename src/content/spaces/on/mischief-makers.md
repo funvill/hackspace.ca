@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Toronto"
 address: "247 Coxwell Ave, Toronto, ON M4L 3B4"
+geo: { lat: 43.67258, lng: -79.31898 }
+geo_precision: "address"
 website: "https://www.mischiefmakers.ca/"
 socials:
   instagram: "https://www.instagram.com/mischiefmakersto/"

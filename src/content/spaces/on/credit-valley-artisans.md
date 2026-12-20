@@ -5,6 +5,8 @@ status: "unverified"
 province: "ON"
 city: "Georgetown"
 address: "183 Main St S, Georgetown, ON L7G 5S2"
+geo: { lat: 43.64565, lng: -79.92078 }
+geo_precision: "address"
 website: "https://creditvalleyartisanshalton.ca/"
 socials:
   instagram: "https://www.instagram.com/artisanscreditvalley/"
