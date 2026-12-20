@@ -288,3 +288,11 @@ input[type="search"] { width: 100%; }
   .warning-link, .socials a.maps-link { color: #ff7b72; }
   .pill-not { background: #da3633; }
 }
+
+/* Website and social links as rows in the facts list */
+.link-fact { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.link-fact svg { flex: none; width: 1rem; height: 1rem; fill: var(--muted); }
+.link-fact a { overflow-wrap: anywhere; }
+.card-links { display: flex; align-items: center; gap: .75rem; flex: none; }
+.card-footer .page-link { font-size: .85rem; text-decoration: none; }
+.card-footer .page-link:hover { text-decoration: underline; }

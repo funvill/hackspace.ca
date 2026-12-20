@@ -1,0 +1,93 @@
+---
+// A map on a space's own page: this space in orange, the other spaces around it in blue.
+// Clicking another pin opens that space's page.
+interface Props { slug: string; name: string; lat: number; lng: number; precise: boolean }
+const { slug, name, lat, lng, precise } = Astro.props;
+---
+<div class="area-map-wrap">
+  <div id="area-map" class="area-map" data-slug={slug} data-lat={lat} data-lng={lng} data-precise={precise ? '1' : ''}
+    role="img" aria-label={`Map of ${name} and other creative spaces nearby`}></div>
+  <p class="map-note">
+    {precise ? `${name} is the orange pin.` : `${name} has no street address on file, so the map is centred on its city.`}{' '}
+    Click a blue pin to open that space's page.
+  </p>
+</div>
+
+<script>
+  import * as maplibregl from 'maplibre-gl';
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+  import 'maplibre-gl/dist/maplibre-gl.css';
+
+  maplibregl.setWorkerUrl(workerUrl);
+  const el = document.getElementById('area-map')!;
+  const here = el.dataset.slug!;
+  const center: [number, number] = [Number(el.dataset.lng), Number(el.dataset.lat)];
+  const precise = Boolean(el.dataset.precise);
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const BG = dark ? '#1c2128' : '#e8eef3';
+  const map = new maplibregl.Map({
+    container: el,
+    style: `https://tiles.openfreemap.org/styles/${dark ? 'dark' : 'positron'}`,
+    center,
+    zoom: precise ? 13 : 11,
+    cooperativeGestures: true,
+  });
+  let fellBack = false;
+  map.on('error', () => {
+    if (fellBack || map.isStyleLoaded()) return;
+    fellBack = true;
+    map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': BG } }] });
+  });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+  map.addControl(new maplibregl.FullscreenControl({ container: el }));
+
+  map.on('load', async () => {
+    const spaces: Array<{ slug: string; name: string; city?: string; warning?: unknown; geo?: { lat: number; lng: number }; geo_precision?: string }> =
+      await (await fetch('/spaces.json')).json();
+    const features = spaces
+      .filter((s) => s.geo && !s.warning && (s.geo_precision === 'address' || s.slug === here))
+      .map((s) => ({
+        type: 'Feature' as const,
+        geometry: { type: 'Point' as const, coordinates: [s.geo!.lng, s.geo!.lat] },
+        properties: { slug: s.slug, name: s.name, city: s.city ?? '', here: s.slug === here },
+      }));
+    map.addSource('spaces', { type: 'geojson', data: { type: 'FeatureCollection', features } });
+    map.addLayer({
+      id: 'others', type: 'circle', source: 'spaces', filter: ['!', ['get', 'here']],
+      paint: { 'circle-color': '#0969da', 'circle-radius': 7, 'circle-stroke-width': 2, 'circle-stroke-color': '#ffffff' },
+    });
+    if (precise) {
+      map.addLayer({ id: 'here-halo', type: 'circle', source: 'spaces', filter: ['get', 'here'], paint: { 'circle-color': '#f76707', 'circle-opacity': 0.25, 'circle-radius': 22 } });
+      map.addLayer({
+        id: 'here', type: 'circle', source: 'spaces', filter: ['get', 'here'],
+        paint: { 'circle-color': '#f76707', 'circle-radius': 10, 'circle-stroke-width': 3, 'circle-stroke-color': '#ffffff' },
+      });
+    }
+    const popup = new maplibregl.Popup({ closeButton: false, offset: 12 });
+    map.on('mousemove', 'others', (e) => {
+      const p = e.features![0].properties as { name: string; city: string };
+      map.getCanvas().style.cursor = 'pointer';
+      // Text nodes only: names come from contributors' markdown.
+      const box = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = p.name;
+      const sub = document.createElement('div');
+      sub.className = 'popup-sub';
+      sub.textContent = p.city;
+      box.append(strong, sub);
+      popup.setLngLat((e.features![0].geometry as GeoJSON.Point).coordinates as [number, number]).setDOMContent(box).addTo(map);
+    });
+    map.on('mouseleave', 'others', () => { map.getCanvas().style.cursor = ''; popup.remove(); });
+    map.on('click', 'others', (e) => {
+      location.href = `/spaces/${(e.features![0].properties as { slug: string }).slug}/`;
+    });
+  });
+</script>
+
+<style is:global>
+  .area-map { height: 22rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+  .area-map-wrap .map-note { margin: .4rem 0 0; }
+  .area-map:fullscreen { height: 100vh; border-radius: 0; }
+  .maplibregl-popup-content { color: #1f2328; font-family: var(--font); }
+  .maplibregl-popup-content .popup-sub { color: #59636e; font-size: .85rem; }
+</style>

@@ -1,13 +1,17 @@
 ---
-// One page per space, mostly so search engines have something to link to.
-// People use the map page; this page sends them back there.
+// One page per space. The map page links here from every card; search engines
+// find it through the province and city pages and the sitemap.
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Socials from '../../components/Socials.astro';
+import LinkFacts from '../../components/LinkFacts.astro';
+import SpaceAreaMap from '../../components/SpaceAreaMap.astro';
 import { ACCESS, COST, EQUIPMENT, KINDS, PROVINCES, STATUSES } from '../../lib/taxonomy';
-import { editUrl, formatDate, getSpaces, googleMapsUrl, reportUrl, spaceSlug, type Space } from '../../lib/spaces';
-import { breadcrumbLd, cityAreas, clip, listed, placeLd, plainText, provincePath, spacePagePath, type Area } from '../../lib/seo';
+import { editUrl, faviconUrl, formatDate, getSpaces, googleMapsUrl, reportUrl, spaceSlug, type Space } from '../../lib/spaces';
+import { spaceTags } from '../../lib/tags';
+import {
+  breadcrumbLd, cityAreas, clip, distanceKm, listed, placeLd, plainText, provincePath, spacePageLd, spacePagePath, type Area,
+} from '../../lib/seo';
 
 export async function getStaticPaths() {
   const spaces = await getSpaces();
@@ -15,15 +19,28 @@ export async function getStaticPaths() {
   const all = listed(spaces);
   return all.map((space) => {
     const city = cities.find((c) => c.province === space.data.province && c.city === space.data.city);
-    // A few others nearby: same city if it has a page, else same province.
-    const nearby = (city?.spaces ?? all.filter((s) => s.data.province === space.data.province))
-      .filter((s) => s !== space && s.data.status !== 'closed')
-      .slice(0, 8);
-    return { params: { slug: spaceSlug(space) }, props: { space, city, nearby } };
+    const others = all.filter((s) => s !== space && s.data.status !== 'closed');
+    // Nearest spaces by distance when this one has a location; otherwise others in the same city or province.
+    const nearby: { space: Space; km?: number }[] = space.data.geo
+      ? others
+          .map((s) => ({ space: s, km: distanceKm(space, s) }))
+          .filter((n) => n.km < 150)
+          .sort((a, b) => a.km - b.km)
+          .slice(0, 8)
+      : (city?.spaces ?? others.filter((s) => s.data.province === space.data.province))
+          .filter((s) => s !== space && s.data.status !== 'closed')
+          .slice(0, 8)
+          .map((s) => ({ space: s }));
+    // The same kind of space elsewhere in the province, for people who want that kind in particular.
+    const shown = new Set(nearby.map((n) => n.space));
+    const similar = others
+      .filter((s) => !shown.has(s) && s.data.province === space.data.province && s.data.kinds.includes(space.data.kinds[0]))
+      .slice(0, 6);
+    return { params: { slug: spaceSlug(space) }, props: { space, city, nearby, similar } };
   });
 }
-interface Props { space: Space; city?: Area; nearby: Space[] }
-const { space, city, nearby } = Astro.props;
+interface Props { space: Space; city?: Area; nearby: { space: Space; km?: number }[]; similar: Space[] }
+const { space, city, nearby, similar } = Astro.props;
 const d = space.data;
 const { Content } = await render(space);
 const slug = spaceSlug(space);
@@ -36,42 +53,104 @@ const crumbs = [
   { name: d.name, path: spacePagePath(space) },
 ];
 const description = clip(`${d.name}: ${kinds.toLowerCase()} in ${place}. ${plainText(space.body)}`);
+const favicon = faviconUrl(space);
+const maps = googleMapsUrl(space);
+const directions = d.address ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d.address)}` : undefined;
+const osm = d.geo ? `https://www.openstreetmap.org/?mlat=${d.geo.lat}&mlon=${d.geo.lng}#map=17/${d.geo.lat}/${d.geo.lng}` : undefined;
+// Tags link back to the map page filtered by that tag.
+const tags = spaceTags(space).filter((t) => t.ns !== 'status' || d.status !== 'active');
+const fmtKm = (km: number) => (km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`);
+const areaName = city?.name ?? PROVINCES[d.province];
 ---
-<Base title={`${d.name}, ${place}`} description={description} ld={[breadcrumbLd(crumbs), placeLd(space)]}>
+<Base title={`${d.name}, ${place}`} description={description} ld={[breadcrumbLd(crumbs), spacePageLd(space), placeLd(space)]}>
   <Breadcrumbs items={crumbs} />
   <article class="space-page">
-    <h1>{d.name}</h1>
-    <p class="lead">{kinds} in {place}</p>
+    <header class="space-head">
+      {favicon && <img class="space-logo" src={favicon} alt="" width="48" height="48" />}
+      <div>
+        <h1>{d.name}</h1>
+        <p class="lead">{kinds} in {place}</p>
+      </div>
+    </header>
     {d.status !== 'active' && <p class="status-note"><strong>{STATUSES[d.status]}.</strong> {d.status_note}</p>}
-    <div class="space-description"><Content /></div>
 
-    <dl class="facts">
-      {d.address && (<><dt>Address</dt><dd><a href={googleMapsUrl(space)} rel="noopener">{d.address}</a></dd></>)}
-      {d.website && (<><dt>Website</dt><dd><a href={d.website} rel="noopener">{new URL(d.website).hostname.replace(/^www\./, '')}</a></dd></>)}
-      {d.open_night && (<><dt>Visit</dt><dd>{d.open_night}</dd></>)}
-      {d.access.length > 0 && (<><dt>Access</dt><dd>{d.access.map((a) => ACCESS[a]).join(', ')}</dd></>)}
-      {d.cost && (<><dt>Cost</dt><dd>{COST[d.cost]}</dd></>)}
-      {d.equipment.length > 0 && (<><dt>Equipment</dt><dd>{d.equipment.map((e) => EQUIPMENT[e]).join(', ')}</dd></>)}
-      {d.languages.includes('fr') && (<><dt>Languages</dt><dd>{d.languages.map((l) => (l === 'fr' ? 'French' : 'English')).join(', ')}</dd></>)}
-      {d.founded && (<><dt>Founded</dt><dd>{d.founded}</dd></>)}
-      <dt>Last verified</dt><dd>{formatDate(d.last_verified) ?? 'Not yet verified'}</dd>
-      {d.sources.length > 0 && (<><dt>Sources</dt><dd>{d.sources.map((s, i) => <>{i > 0 && ', '}<a href={s}>{new URL(s).hostname}</a></>)}</dd></>)}
-    </dl>
+    <div class="space-columns">
+      <div>
+        <div class="space-description"><Content /></div>
+        <p class="tags space-tags">
+          {tags.map((t) => (
+            <a class={`tag tag-${t.ns}`} href={`/?q=${encodeURIComponent(`${t.ns}:${t.value}`)}`} title={`More spaces tagged ${t.ns}:${t.value}`}>
+              {t.icon && <span class="tag-icon" aria-hidden="true">{t.icon}</span>}{t.label}
+            </a>
+          ))}
+        </p>
 
-    <Socials website={d.website} socials={d.socials} maps={googleMapsUrl(space)} mapsTitle={d.address ? `Open ${d.address} in Google Maps` : `Find ${d.name} in Google Maps`} />
+        <h2>Details</h2>
+        <dl class="facts">
+          {d.address && (<><dt>Address</dt><dd><a href={maps} rel="noopener">{d.address}</a></dd></>)}
+          <LinkFacts website={d.website} socials={d.socials} />
+          {d.open_night && (<><dt>Visit</dt><dd>{d.open_night}</dd></>)}
+          {d.access.length > 0 && (<><dt>Access</dt><dd>{d.access.map((a) => ACCESS[a]).join(', ')}</dd></>)}
+          {d.cost && (<><dt>Cost</dt><dd>{COST[d.cost]}</dd></>)}
+          {d.equipment.length > 0 && (<><dt>Equipment</dt><dd>{d.equipment.map((e) => EQUIPMENT[e]).join(', ')}</dd></>)}
+          {d.languages.includes('fr') && (<><dt>Languages</dt><dd>{d.languages.map((l) => (l === 'fr' ? 'French' : 'English')).join(', ')}</dd></>)}
+          {d.founded && (<><dt>Founded</dt><dd>{d.founded}</dd></>)}
+          <dt>Last verified</dt><dd>{formatDate(d.last_verified) ?? 'Not yet verified'}</dd>
+          <dt>Listed since</dt><dd>{formatDate(d.added)}</dd>
+          {d.sources.length > 0 && (<><dt>Sources</dt><dd>{d.sources.map((s, i) => <>{i > 0 && ', '}<a href={s}>{new URL(s).hostname}</a></>)}</dd></>)}
+        </dl>
+
+        <h2>Before you go</h2>
+        <ul class="space-tips">
+          {d.website && <li>Check <a href={d.website} rel="noopener">their website</a> for current hours, fees and safety training before you visit.</li>}
+          {d.access.includes('membership') && <li>Most of the equipment is for members. Ask about a tour or open night first.</li>}
+          {d.access.includes('classes') && <li>They run classes and workshops, which are often the easiest way in.</li>}
+          {d.access.includes('students-only') && <li>Open to students only.</li>}
+          {d.access.includes('by-appointment') && <li>Visits are by appointment.</li>}
+          {d.open_night && <li>Public open night: {d.open_night}.</li>}
+          <li>Details are kept up to date by volunteers. If something has changed, <a href={reportUrl(space)}>let us know</a>.</li>
+        </ul>
+      </div>
+
+      <aside class="space-side">
+        {d.geo && <SpaceAreaMap slug={slug} name={d.name} lat={d.geo.lat} lng={d.geo.lng} precise={d.geo_precision === 'address'} />}
+        <p class="space-directions">
+          {directions && <a class="button" href={directions} rel="noopener">Directions</a>}
+          <a href={`/#${slug}`}>See it on the main map</a>
+          {osm && <a href={osm} rel="noopener">OpenStreetMap</a>}
+        </p>
+      </aside>
+    </div>
 
     <p class="space-actions">
-      <a class="button" href={`/#${slug}`}>See it on the map</a>
       <a href={reportUrl(space)}>Report a change</a>
       <a href={editUrl(space)}>Edit on GitHub</a>
+      <a href="/spaces.json">Data (CC0 JSON)</a>
     </p>
   </article>
 
   {nearby.length > 0 && (
     <nav class="nearby" aria-label="Nearby spaces">
-      <h2>More in {city?.name ?? PROVINCES[d.province]}</h2>
-      <ul>{nearby.map((s) => <li><a href={spacePagePath(s)}>{s.data.name}</a></li>)}</ul>
-      <p><a href={city?.path ?? provincePath(d.province)}>All spaces in {city?.name ?? PROVINCES[d.province]}</a></p>
+      <h2>{d.geo ? `Near ${d.name}` : `More in ${areaName}`}</h2>
+      <ul class="nearby-list">
+        {nearby.map(({ space: s, km }) => (
+          <li>
+            <a href={spacePagePath(s)}>{s.data.name}</a>
+            <span class="nearby-meta">{KINDS[s.data.kinds[0]]}{s.data.city && ` · ${s.data.city}`}{km !== undefined && ` · ${fmtKm(km)}`}</span>
+          </li>
+        ))}
+      </ul>
+      <p><a href={city?.path ?? provincePath(d.province)}>All spaces in {areaName}</a></p>
+    </nav>
+  )}
+  {similar.length > 0 && (
+    <nav class="nearby" aria-label="Similar spaces">
+      <h2>Other {KINDS[d.kinds[0]].toLowerCase()}{KINDS[d.kinds[0]].endsWith('s') ? '' : 's'} in {PROVINCES[d.province]}</h2>
+      <ul class="nearby-list">
+        {similar.map((s) => (
+          <li><a href={spacePagePath(s)}>{s.data.name}</a><span class="nearby-meta">{s.data.city ?? PROVINCES[s.data.province]}</span></li>
+        ))}
+      </ul>
     </nav>
   )}
 </Base>

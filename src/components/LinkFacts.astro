@@ -1,0 +1,17 @@
+---
+// Website and social links as labelled rows ("Website: example.com") inside a <dl class="facts">.
+import { SOCIAL_ICONS, linkLabel } from '../lib/spaces';
+interface Props { website?: string; socials: Partial<Record<keyof typeof SOCIAL_ICONS, string>> }
+const { website, socials } = Astro.props;
+const entries = Object.entries(socials) as [keyof typeof SOCIAL_ICONS, string][];
+---
+{website && (
+  <dt>Website</dt>
+  <dd class="link-fact"><svg aria-hidden="true"><use href="#icon-website" /></svg><a href={website} rel="noopener">{linkLabel(website)}</a></dd>
+)}
+{entries.map(([key, url]) => (
+  <>
+    <dt>{SOCIAL_ICONS[key].title}</dt>
+    <dd class="link-fact"><svg aria-hidden="true"><use href={`#icon-${key}`} /></svg><a href={url} rel="noopener">{linkLabel(url)}</a></dd>
+  </>
+))}
