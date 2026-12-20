@@ -1,8 +1,23 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 (2026-12-20)
 
-Search engine and AI search visibility.
+### More spaces
+
+- **45 new listings** from the second `npm run discover` run, now 262 in all, including membership pottery and ceramics studios, bike co-ops and more Quebec centres.
+
+### Map page
+
+- **Nearest to me.** A new sort uses your location (if you allow it) to list spaces by distance, grouped into bands, with the distance on each card.
+- **Map and list stay in sync.** Hovering a card rings its pin, hovering a pin outlines its card, and clicking a cluster zooms in and narrows the list to the spaces in it.
+- **Tag icons.** Kinds, equipment, access, cost, language and status tags have a small emoji, like 🚲 for bike co-ops.
+- **Cards open in place** instead of jumping below their neighbours, and have an ✕ close button in the corner.
+- **Dark mode**, following your system setting, with dark map tiles.
+- When nothing matches, buttons suggest which filter to drop.
+- Open nights show on the card, and Public open night is one of the popular tags.
+- Polish: the search box and Sort by line up, a roomier select arrow, descriptions fade out instead of being cut mid-line, and a tidier layout on phones.
+
+### Search engine and AI search visibility
 
 - **Province and city pages.** `/bc/`, `/bc/vancouver/` and so on: one page per province or territory with spaces, and one per city with 3 or more, each linking to the map filtered to that place.
 - **A page per space** at `/spaces/<slug>/`, for search engines. They link back to the space's card on the map, and are reached from the province and city pages and the sitemap; the map page itself is unchanged.
