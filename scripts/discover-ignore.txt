@@ -27,3 +27,7 @@ http://www.wikidata.org/entity/Q20006838     # London Tool Library (closed)
 # Duplicates of spaces we list under another name
 https://www.fablabs.io/labs/ACTMC            # see Innovate Inuvik
 http://www.wikidata.org/entity/Q84770575     # Benny Fab
+# Artist-run centres (RCAAQ list) with residencies only, no studio access.
+# RCAAQ leads share one source URL, so list them by name.
+Est-Nord-Est
+Centre Materia

@@ -7,7 +7,7 @@
 // in their own words.
 //
 //   npm run discover                 # all sources
-//   npm run discover -- osm          # just one: osm, wikidata, fablabs
+//   npm run discover -- osm          # just one: osm, wikidata, fablabs, rcaaq
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { field, listSpaceFiles, readSpace } from './lib.mjs';
 
@@ -166,7 +166,50 @@ const ignored = new Set(
 );
 const isKnown = (l) => ignored.has(l.ref) || ignored.has(norm(l.name)) || known.names.has(norm(l.name)) || (host(l.website) && !SHARED.has(host(l.website)) && known.hosts.has(host(l.website)));
 
-const sources = { osm, wikidata, fablabs };
+// The Quebec association of artist-run centres publishes its members as
+// CC0 open data. Many are galleries only, so each still needs checking for
+// studios or equipment people can use.
+const RCAAQ_CSV = 'https://www.donneesquebec.ca/recherche/dataset/c25ecf68-0af3-4222-b015-f8ed7bfac1d1/resource/7edf8ce0-6d1c-4b54-b210-40f479921c97/download/centres_artistes_autogeres_qc_2023_2024.csv';
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const [head, ...body] = rows.filter((r) => r.some((c) => c.trim()));
+  return body.map((r) => Object.fromEntries(head.map((h, i) => [h.replace(/^\uFEFF/, '').trim(), (r[i] ?? '').trim()])));
+}
+
+async function rcaaq() {
+  const res = await fetch(RCAAQ_CSV, { headers: { 'User-Agent': UA } });
+  if (!res.ok) throw new Error(`Données Québec ${res.status}`);
+  return parseCsv(await res.text()).map((r) => ({
+    source: 'rcaaq',
+    kind: 'artist-run centre',
+    name: r.Organisme,
+    city: r.Ville,
+    province: r.Province,
+    address: [r.Adresse, r.Code_postal].filter(Boolean).join(', '),
+    website: r.Site_Internet,
+    lat: r.Latitude,
+    lng: r.Longitude,
+    ref: 'https://donneesquebec.ca/recherche/dataset/centres-artistes-autogeres-quebec',
+  }));
+}
+
+const sources = { osm, wikidata, fablabs, rcaaq };
 const leads = [];
 for (const [name, fn] of Object.entries(sources)) {
   if (!want(name)) continue;

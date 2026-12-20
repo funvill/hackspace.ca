@@ -68,7 +68,7 @@ npm run preview      # serves dist/
 npm run geocode      # adds coordinates to listings that have an address
 npm run check-links  # checks every link in the listings (--report=report.md for a table)
 npm run favicons     # downloads each space's favicon into public/favicons/ (--all to refresh)
-npm run discover     # finds spaces in OpenStreetMap, Wikidata and fablabs.io that we do not list yet, writes leads/discover.csv for review (add checked-and-rejected leads to scripts/discover-ignore.txt)
+npm run discover     # finds spaces in OpenStreetMap, Wikidata, fablabs.io and the RCAAQ open data that we do not list yet, writes leads/discover.csv for review (add checked-and-rejected leads to scripts/discover-ignore.txt)
 ```
 
 ## Automation
