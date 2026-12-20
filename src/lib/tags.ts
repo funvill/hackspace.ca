@@ -51,7 +51,7 @@ export function spaceTags(space: Space): Tag[] {
   for (const a of d.access) tags.push(make('access', a, ACCESS[a]));
   if (d.cost) tags.push(make('cost', d.cost, COST[d.cost]));
   for (const l of d.languages) tags.push(make('language', l === 'fr' ? 'French' : 'English', l === 'fr' ? 'French' : 'English'));
-  tags.push(make('status', d.status, STATUSES[d.status]));
+  if (!d.warning) tags.push(make('status', d.status, STATUSES[d.status]));
   for (const t of d.tags) tags.push(make('tag', t, t));
   // Drop duplicates (a city and region with the same name, say).
   return tags.filter((t, i) => tags.findIndex((u) => u.key === t.key) === i);

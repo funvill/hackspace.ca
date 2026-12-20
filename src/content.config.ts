@@ -36,6 +36,9 @@ const spaces = defineCollection({
     sources: z.array(z.url()).default([]),
     // Free tags beyond the ones worked out from the fields above, e.g. ["woodworking", "youth"]
     tags: z.array(z.string().min(2)).default([]),
+    // A space we warn people away from. The card shows no address, website
+    // or socials, only this link to alternatives.
+    warning: z.object({ label: z.string(), url: z.url() }).optional(),
   }),
 });
 

@@ -20,9 +20,10 @@ const favicon = faviconUrl(space);
 const searchText = [d.name, d.city, d.region, PROVINCES[d.province], space.body, ...d.kinds.map((k) => KINDS[k]),
   ...d.equipment.map((e) => EQUIPMENT[e]), ...d.tags].filter(Boolean).join(' ').toLowerCase();
 const maps = googleMapsUrl(space);
+const warn = d.warning;
 ---
 <li
-  class="card"
+  class:list={['card', { 'card-warning': warn }]}
   id={slug}
   style={`--hue: ${spaceHue(space)}`}
   data-slug={slug}
@@ -38,7 +39,9 @@ const maps = googleMapsUrl(space);
   data-search={searchText}
 >
   <button class="card-toggle" type="button" aria-expanded="false" aria-controls={`${slug}-details`}>
-    {favicon
+    {warn
+      ? <span class="card-icon card-poison" role="img" aria-label="Warning">☠️</span>
+      : favicon
       ? <img class="card-icon" src={favicon} alt="" width="32" height="32" loading="lazy" />
       : <span class="card-icon card-letter" aria-hidden="true">{d.name.replace(/^the\s+/i, '')[0]}</span>}
     <span class="card-heading">
@@ -67,7 +70,7 @@ const maps = googleMapsUrl(space);
       {d.equipment.length > 0 && (<><dt>Equipment</dt><dd>{d.equipment.map((e) => EQUIPMENT[e]).join(', ')}</dd></>)}
       {d.languages.includes('fr') && (<><dt>Languages</dt><dd>{d.languages.map((l) => (l === 'fr' ? 'French' : 'English')).join(', ')}</dd></>)}
       {d.founded && (<><dt>Founded</dt><dd>{d.founded}</dd></>)}
-      <dt>Last verified</dt><dd>{formatDate(d.last_verified) ?? 'Not yet verified'}</dd>
+      {!warn && (<><dt>Last verified</dt><dd>{formatDate(d.last_verified) ?? 'Not yet verified'}</dd></>)}
       {d.sources.length > 0 && (<><dt>Sources</dt><dd>{d.sources.map((s, i) => <>{i > 0 && ', '}<a href={s}>{new URL(s).hostname}</a></>)}</dd></>)}
     </dl>
     </div>
@@ -79,7 +82,9 @@ const maps = googleMapsUrl(space);
   </div>
 
   <div class="card-footer">
-    <Socials website={d.website} socials={d.socials} maps={maps} mapsTitle={d.address ? `Open ${d.address} in Google Maps` : `Find ${d.name} in Google Maps`} />
+    {warn
+      ? <a class="warning-link" href={warn.url}>{warn.label}</a>
+      : <Socials website={d.website} socials={d.socials} maps={maps} mapsTitle={d.address ? `Open ${d.address} in Google Maps` : `Find ${d.name} in Google Maps`} />}
     <span class="more" aria-hidden="true"></span>
   </div>
 </li>
