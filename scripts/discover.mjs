@@ -8,7 +8,7 @@
 //
 //   npm run discover                 # all sources
 //   npm run discover -- osm          # just one: osm, wikidata, fablabs
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { field, listSpaceFiles, readSpace } from './lib.mjs';
 
 const UA = 'hackspace.ca directory lead finder (https://hackspace.ca)';
@@ -28,22 +28,33 @@ const OSM_FILTERS = [
 ];
 
 async function osm() {
+  // One query per filter: a single query for all of Canada times out.
   // Canada's boundary relation is 1428125; areas add 3600000000.
-  const parts = OSM_FILTERS.map(([, f]) => `${f}(area.ca);`).join('');
-  const query = `[out:json][timeout:300];area(id:3601428125)->.ca;(${parts});out center tags;`;
-  const res = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'data=' + encodeURIComponent(query),
-  });
-  if (!res.ok) throw new Error(`Overpass ${res.status}`);
-  const { elements } = await res.json();
-  return elements
-    .filter((e) => e.tags?.name)
-    .map((e) => {
-      const t = e.tags;
-      const kind = OSM_FILTERS.find(([, f]) => matches(t, f))?.[0] ?? 'other';
-      return {
+  const out = [];
+  for (const [kind, filter] of OSM_FILTERS) {
+    const query = `[out:json][timeout:180];area(id:3601428125)->.ca;${filter}(area.ca);out center tags;`;
+    let elements;
+    for (let attempt = 1; attempt <= 3 && !elements; attempt++) {
+      try {
+        const res = await fetch('https://overpass-api.de/api/interpreter', {
+          method: 'POST',
+          headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(query),
+          signal: AbortSignal.timeout(240_000),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        ({ elements } = await res.json());
+      } catch (e) {
+        console.warn(`  osm ${kind}: attempt ${attempt} failed (${e.cause?.code ?? e.message})`);
+        await new Promise((r) => setTimeout(r, 10_000 * attempt));
+      }
+    }
+    if (!elements) continue;
+    console.log(`  osm ${kind}: ${elements.length}`);
+    for (const e of elements) {
+      const t = e.tags ?? {};
+      if (!t.name) continue;
+      out.push({
         source: 'osm',
         kind,
         name: t.name,
@@ -54,19 +65,11 @@ async function osm() {
         lat: e.lat ?? e.center?.lat ?? '',
         lng: e.lon ?? e.center?.lon ?? '',
         ref: `https://www.openstreetmap.org/${e.type}/${e.id}`,
-      };
-    });
-}
-
-// Rough client-side check of which filter an element came from.
-function matches(tags, filter) {
-  for (const [, k, op, v] of filter.matchAll(/\["([^"]+)"(!?[=~])"([^"]+)"(?:,i)?\]/g)) {
-    const val = tags[k];
-    if (op === '=' && val !== v) return false;
-    if (op === '~' && !(val && new RegExp(v, 'i').test(val))) return false;
-    if (op === '!~' && val && new RegExp(v, 'i').test(val)) return false;
+      });
+    }
+    await new Promise((r) => setTimeout(r, 5_000)); // be polite to the public server
   }
-  return true;
+  return out;
 }
 
 // Wikidata is CC0. Types are looked up by English label so the query
@@ -129,7 +132,7 @@ async function fablabs() {
 }
 
 // What we already list, to skip known spaces.
-const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const known = { names: new Set(), hosts: new Set() };
 for (const file of await listSpaceFiles()) {
@@ -139,7 +142,14 @@ for (const file of await listSpaceFiles()) {
   if (h) known.hosts.add(h);
 }
 const SHARED = new Set(['facebook.com', 'instagram.com', 'linktr.ee', 'vancouver.ca', 'calgary.ca', 'toronto.ca', 'montreal.ca', 'ottawa.ca']);
-const isKnown = (l) => known.names.has(norm(l.name)) || (host(l.website) && !SHARED.has(host(l.website)) && known.hosts.has(host(l.website)));
+// Leads a moderator already checked and turned down (schools, closed,
+// businesses...). One per line: a name or a source ref URL; # starts a comment.
+const ignored = new Set(
+  (await readFile('scripts/discover-ignore.txt', 'utf8').catch(() => ''))
+    .split(/\r?\n/).map((l) => l.replace(/#.*/, '').trim()).filter(Boolean)
+    .map((l) => (l.startsWith('http') ? l : norm(l))),
+);
+const isKnown = (l) => ignored.has(l.ref) || ignored.has(norm(l.name)) || known.names.has(norm(l.name)) || (host(l.website) && !SHARED.has(host(l.website)) && known.hosts.has(host(l.website)));
 
 const sources = { osm, wikidata, fablabs };
 const leads = [];

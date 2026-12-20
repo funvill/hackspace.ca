@@ -1,0 +1,29 @@
+# Leads from `npm run discover` that were checked and left out.
+# One name or source URL per line. Say why in a comment.
+
+# Galleries without studios or equipment for the public
+http://www.wikidata.org/entity/Q138259480   # Artspeak Gallery
+http://www.wikidata.org/entity/Q86755027    # Latitude 53
+# School-only fab labs
+https://www.fablabs.io/labs/ast
+https://www.fablabs.io/labs/fablabast
+https://www.fablabs.io/labs/fablabcdm        # Collège de Montréal
+https://www.fablabs.io/labs/lccfablab        # Lower Canada College
+https://www.fablabs.io/labs/fablabmarierivier
+https://www.fablabs.io/labs/stemiahighschoolfablab
+https://www.fablabs.io/labs/fablabmarguerite # school board
+# Business services, not a space people can use
+https://www.fablabs.io/labs/fablab4d
+https://www.fablabs.io/labs/IFWE
+# Never opened or no sign of life
+https://www.fablabs.io/labs/fablabatlantic
+https://www.fablabs.io/labs/fablabmuseebombardier
+https://www.fablabs.io/labs/fablabdeseptiles
+https://www.fablabs.io/labs/fablabchamplain
+https://www.fablabs.io/labs/orangemecanique
+https://www.fablabs.io/labs/siatsfu
+https://www.fablabs.io/labs/fablabinterculturel
+http://www.wikidata.org/entity/Q20006838     # London Tool Library (closed)
+# Duplicates of spaces we list under another name
+https://www.fablabs.io/labs/ACTMC            # see Innovate Inuvik
+http://www.wikidata.org/entity/Q84770575     # Benny Fab
