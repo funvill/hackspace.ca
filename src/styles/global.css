@@ -198,5 +198,5 @@ input[type="search"] { width: 100%; }
 
 /* A space we warn people away from */
 .card.card-warning { --card-tint: #fff5f5; --card-line: #c92a2a; border-color: #e03131; background: repeating-linear-gradient(135deg, #fff5f5 0 14px, #ffe3e3 14px 28px); }
-.card-poison { display: grid; place-items: center; background: #1f2328; font-size: 1.2rem; box-shadow: none; }
+.card-poison { background: none; box-shadow: none; width: 2.25rem; height: 2.25rem; }
 .warning-link { font-weight: 600; color: #c92a2a; }

@@ -16,6 +16,8 @@ const all = process.argv.includes('--all');
 const UA = 'hackspace.ca favicon fetcher (+https://hackspace.ca/about/)';
 const TYPES = { 'image/png': 'png', 'image/svg+xml': 'svg', 'image/x-icon': 'ico', 'image/vnd.microsoft.icon': 'ico', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
 const MAX_BYTES = 200_000;
+// Sites that host many spaces: their icon would be the host's logo, not the space's.
+const SHARED_HOSTS = ['vancouver.ca', 'burnaby.ca', 'calgary.ca', 'montreal.ca', 'linktr.ee', 'wiki.hackerspaces.org', 'directory.arca.art'];
 
 const get = (url) => fetch(url, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(15_000) });
 
@@ -32,7 +34,15 @@ function iconCandidates(html, base) {
     try { links.push({ url: new URL(href.replace(/&amp;/g, '&'), base).href, score: svg ? 1000 : size }); } catch {}
   }
   links.sort((a, b) => b.score - a.score);
-  return [...links.map((l) => l.url), new URL('/favicon.ico', base).href];
+  const host = new URL(base).hostname;
+  return [
+    ...links.map((l) => l.url),
+    new URL('/favicon.ico', base).href,
+    // Last resort when a site blocks scripts or is slow: public favicon
+    // caches. Only this script calls them, never a visitor's browser.
+    `https://icons.duckduckgo.com/ip3/${host}.ico`,
+    `https://www.google.com/s2/favicons?domain=${host}&sz=64`,
+  ];
 }
 
 async function fetchIcon(website) {
@@ -61,11 +71,13 @@ async function fetchIcon(website) {
 await mkdir(OUT, { recursive: true });
 const index = existsSync(INDEX) ? JSON.parse(await readFile(INDEX, 'utf8')) : {};
 let got = 0, missed = [];
+console.log('Fetching favicons. This takes a minute or two.');
 for (const file of await listSpaceFiles()) {
   const slug = path.basename(file, '.md');
   if (!all && index[slug] && existsSync(path.join(OUT, index[slug]))) continue;
   const website = field((await readSpace(file)).frontMatter, 'website');
   if (!website) continue;
+  if (SHARED_HOSTS.some((h) => new URL(website).hostname.replace(/^www\./, '').endsWith(h))) continue;
   const icon = await fetchIcon(website);
   if (!icon) { missed.push(slug); continue; }
   const name = `${slug}.${icon.ext}`;
